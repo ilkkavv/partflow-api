@@ -5,7 +5,7 @@
 This repository contains the backend and database components of PartFlow, providing a REST API built with Node.js, Express, and TypeScript.
 
 > [!IMPORTANT]
-> Before contributing to the project, please read the [Development Guidelines](./docs/development-guidelines.md) for the shared development practices, Git workflow, and coding conventions.
+> Before contributing to the project, please read the [Development Guidelines](./docs/GUIDELINES.md) for the shared development practices, Git workflow, and coding conventions.
 
 ## Table of Contents
 
@@ -38,7 +38,6 @@ partflow-backend/
 ├── package.json
 └── tsconfig.json
 ```
-
 
 ## Getting Started
 
@@ -82,7 +81,7 @@ git pull origin develop
 git switch -c feature/your-feature-name
 ```
 
-Use the appropriate branch prefix for your changes. See the [Development Guidelines](./docs/development-guidelines.md) for branch naming conventions and Git workflow instructions.
+Use the appropriate branch prefix for your changes. See the [Development Guidelines](./docs/GUIDELINES.md) for branch naming conventions and Git workflow instructions.
 
 ### Install Dependencies
 
