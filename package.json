@@ -1,0 +1,7 @@
+{
+  "name": "partflow-backend",
+  "version": "0.0.1",
+  "description": "REST API backend for the PartFlow application",
+  "private": true,
+  "type": "module"
+}
