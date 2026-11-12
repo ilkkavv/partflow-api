@@ -1,9 +1,75 @@
 import pool from "../db/connection.js";
 
+export interface RequestItem {
+    part_id?: string;
+    name?: string;
+    description?: string;
+    manufacturer_id?: string;
+    quantity: number;
+}
+
 export async function getAllTickets() {
     const result = await pool.query(
         "SELECT * FROM ticket"
     );
 
     return result.rows;
+}
+
+export async function createTicket(
+    requesterId: string,
+    items: RequestItem[]
+) {
+    const client = await pool.connect();
+
+    try {
+        await client.query("BEGIN");
+
+        const ticketResult = await client.query(
+            `INSERT INTO ticket (requester_id)
+             VALUES ($1)
+             RETURNING *`,
+            [requesterId]
+        );
+
+        const ticket = ticketResult.rows[0];
+        const savedItems = [];
+
+        for (const item of items) {
+            const itemResult = await client.query(
+                `INSERT INTO ticket_item (
+                    ticket_id,
+                    part_id,
+                    name,
+                    description,
+                    manufacturer_id,
+                    quantity
+                 )
+                 VALUES ($1, $2, $3, $4, $5, $6)
+                 RETURNING *`,
+                [
+                    ticket.id,
+                    item.part_id ?? null,
+                    item.name ?? null,
+                    item.description ?? null,
+                    item.manufacturer_id ?? null,
+                    item.quantity
+                ]
+            );
+
+            savedItems.push(itemResult.rows[0]);
+        }
+
+        await client.query("COMMIT");
+
+        return {
+            ...ticket,
+            request_item: savedItems
+        };
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+    } finally {
+        client.release();
+    }
 }
