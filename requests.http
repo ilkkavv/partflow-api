@@ -1,5 +1,5 @@
 @baseUrl = http://localhost:3000
-@ticketId = 1
+@ticketId = 3
 
 ### Get all tickets
 GET {{baseUrl}}/api/ticket
@@ -41,6 +41,14 @@ Content-Type: application/json
 {
   "status": "invalid"
 }
+
+### Delete ticket and its items — expected 204
+DELETE {{baseUrl}}/api/ticket/{{ticketId}}
+x-api-key: {{$dotenv API_KEY}}
+
+### Invalid ticket id — expected 400
+DELETE {{baseUrl}}/api/ticket/abc
+x-api-key: {{$dotenv API_KEY}}
 
 ### Missing API key — expected 401
 GET {{baseUrl}}/api/ticket

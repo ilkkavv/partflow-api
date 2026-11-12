@@ -143,3 +143,12 @@ export async function updateTicketStatus(
 
     return result.rows[0];
 }
+
+export async function deleteTicket(ticketId: number): Promise<boolean> {
+    const result = await pool.query(
+        "DELETE FROM ticket WHERE id = $1",
+        [ticketId]
+    );
+
+    return result.rowCount === 1;
+}
