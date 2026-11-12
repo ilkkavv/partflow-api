@@ -6,6 +6,11 @@ GET {{baseUrl}}/api/ticket
 x-api-key: {{$dotenv API_KEY}}
 Accept: application/json
 
+### Get ticked by ID
+GET {{baseUrl}}/api/ticket/2
+x-api-key: {{$dotenv API_KEY}}
+Accept: application/json
+
 ### Create ticket
 POST {{baseUrl}}/api/ticket
 x-api-key: {{$dotenv API_KEY}}
