@@ -8,9 +8,30 @@ export interface RequestItem {
     quantity: number;
 }
 
-export async function getAllTickets() {
-    const result = await pool.query(
+export type TicketStatus = "requested" | "processed" | "received";
+
+export interface Ticket {
+    id: number;
+    requester_id: string;
+    machine_id: string | null;
+    status: TicketStatus;
+    created_at: Date;
+    updated_at: Date;
+    needed_by: string | null;
+}
+
+export async function getAllTickets(): Promise<Ticket[]> {
+    const result = await pool.query<Ticket>(
         "SELECT * FROM ticket"
+    );
+
+    return result.rows;
+}
+
+export async function getTicketById(id: number): Promise<Ticket[]> {
+    const result = await pool.query<Ticket>(
+        "SELECT * FROM ticket WHERE id = $1",
+        [id]
     );
 
     return result.rows;
