@@ -3,6 +3,6 @@ import ticketRoutes from "./ticket-routes.js";
 
 const router = Router();
 
-router.use("/tickets", ticketRoutes);
+router.use("/ticket", ticketRoutes);
 
 export default router;
