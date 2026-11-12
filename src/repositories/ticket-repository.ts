@@ -8,6 +8,8 @@ export interface RequestItem {
     quantity: number;
 }
 
+export type TicketStatus = "requested" | "processed" | "received";
+
 export interface TicketItem {
     id: number;
     ticket_id: number;
