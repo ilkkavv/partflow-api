@@ -1,0 +1,43 @@
+-- File: schema.sql
+-- Description: PartFlow ticket database schema
+
+-- -----------------------------------------------------------------------------
+-- CREATE TABLES
+-- -----------------------------------------------------------------------------
+
+DROP TABLE IF EXISTS ticket_item;
+
+DROP TABLE IF EXISTS ticket;
+
+CREATE TABLE ticket
+(
+    id SERIAL PRIMARY KEY,
+    requester_id UUID NOT NULL,
+    machine_id TEXT,
+    status TEXT NOT NULL DEFAULT 'requested'
+        CHECK (status IN ('requested', 'processed', 'received')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    needed_by DATE
+);
+
+CREATE TABLE ticket_item
+(
+    id SERIAL PRIMARY KEY,
+    ticket_id INTEGER NOT NULL,
+    part_id TEXT,
+    name TEXT,
+    description TEXT,
+    manufacturer_id TEXT,
+    quantity INTEGER NOT NULL
+        CHECK (quantity > 0),
+    photo BYTEA,
+
+    CONSTRAINT ticket_item__ticket_fk
+    FOREIGN KEY (ticket_id)
+    REFERENCES ticket(id)
+    ON UPDATE CASCADE
+    ON DELETE CASCADE
+);
+
+-- End of file
