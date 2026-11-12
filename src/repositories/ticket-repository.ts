@@ -8,22 +8,53 @@ export interface RequestItem {
     quantity: number;
 }
 
-export type TicketStatus = "requested" | "processed" | "received";
+export interface TicketItem {
+    id: number;
+    ticket_id: number;
+    part_id: string | null;
+    name: string | null;
+    description: string | null;
+    manufacturer_id: string | null;
+    quantity: number;
+    photo: Buffer | null;
+}
 
 export interface Ticket {
     id: number;
     requester_id: string;
     machine_id: string | null;
-    status: TicketStatus;
+    status: "requested" | "processed" | "received";
     created_at: Date;
     updated_at: Date;
     needed_by: string | null;
+    items: TicketItem[];
 }
 
 export async function getAllTickets(): Promise<Ticket[]> {
-    const result = await pool.query<Ticket>(
-        "SELECT * FROM ticket"
-    );
+    const result = await pool.query<Ticket>(`
+        SELECT
+            ticket.*,
+            COALESCE(
+                json_agg(
+                    json_build_object(
+                        'id', ticket_item.id,
+                        'ticket_id', ticket_item.ticket_id,
+                        'part_id', ticket_item.part_id,
+                        'name', ticket_item.name,
+                        'description', ticket_item.description,
+                        'manufacturer_id', ticket_item.manufacturer_id,
+                        'quantity', ticket_item.quantity,
+                        'photo', encode(ticket_item.photo, 'base64')
+                    )
+                ) FILTER (WHERE ticket_item.id IS NOT NULL),
+                '[]'
+            ) AS items
+        FROM ticket
+        LEFT JOIN ticket_item
+            ON ticket_item.ticket_id = ticket.id
+        GROUP BY ticket.id
+        ORDER BY ticket.id;
+    `);
 
     return result.rows;
 }
