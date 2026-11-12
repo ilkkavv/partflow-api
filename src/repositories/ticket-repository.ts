@@ -94,3 +94,19 @@ export async function createTicket(
         client.release();
     }
 }
+
+export async function updateTicketStatus(
+    ticketId: number,
+    status: TicketStatus
+) {
+    const result = await pool.query(
+        `UPDATE ticket
+         SET status = $1,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $2
+         RETURNING *`,
+        [status, ticketId]
+    );
+
+    return result.rows[0];
+}
