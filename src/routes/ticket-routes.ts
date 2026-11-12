@@ -1,5 +1,9 @@
 import { Router } from "express";
-import { getAllTickets } from "../repositories/ticket-repository.js";
+import {
+    getAllTickets,
+    createTicket,
+    type RequestItem
+} from "../repositories/ticket-repository.js";
 
 const router = Router();
 
@@ -12,6 +16,81 @@ router.get("/", async (_req, res, next) => {
         res.status(200).json(tickets);
     } catch (error) {
         console.error("Failed to fetch tickets:", error);
+        next(error);
+    }
+});
+
+router.post("/", async (req, res, next) => {
+    const { requester_id, request_items } = req.body ?? {};
+
+    const uuidPattern =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+    if (
+        typeof requester_id !== "string" ||
+        !uuidPattern.test(requester_id)
+    ) {
+        res.status(400).json({
+            message: "requester_id must be a valid UUID"
+        });
+        return;
+    }
+
+    if (!Array.isArray(request_items) || request_items.length === 0) {
+        res.status(400).json({
+            message: "request_item must contain at least one item"
+        });
+        return;
+    }
+
+    const optionalTextFields = [
+        "part_id",
+        "name",
+        "description",
+        "manufacturer_id"
+    ] as const;
+
+    const itemsAreValid = request_items.every((item: unknown) => {
+        if (
+            typeof item !== "object" ||
+            item === null ||
+            Array.isArray(item)
+        ) {
+            return false;
+        }
+
+        const value = item as Record<string, unknown>;
+        const quantity = value.quantity;
+
+        return (
+            typeof quantity === "number" &&
+            Number.isInteger(quantity) &&
+            quantity > 0 &&
+            quantity <= 2147483647 &&
+            optionalTextFields.every(
+                (field) =>
+                    value[field] === undefined ||
+                    typeof value[field] === "string"
+            )
+        );
+    });
+
+    if (!itemsAreValid) {
+        res.status(400).json({
+            message:
+                "Each item must have a positive integer quantity; optional text fields must be strings"
+        });
+        return;
+    }
+
+    try {
+        const ticket = await createTicket(
+            requester_id,
+            request_items as RequestItem[]
+        );
+
+        res.status(201).json(ticket);
+    } catch (error) {
         next(error);
     }
 });
