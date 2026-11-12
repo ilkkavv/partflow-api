@@ -5,7 +5,8 @@ import {
     type RequestItem,
     getTicketById,
     type Ticket,
-    type TicketStatus
+    type TicketStatus,
+    updateTicketStatus
 } from "../repositories/ticket-repository.js";
 
 const router = Router();
@@ -113,6 +114,62 @@ router.post("/", async (req, res, next) => {
         );
 
         res.status(201).json(ticket);
+    } catch (error) {
+        next(error);
+    }
+});
+
+router.patch("/:id/status", async (req, res, next) => {
+    const id = req.params.id;
+
+    if (typeof id !== "string" || !/^[1-9]\d*$/.test(id)) {
+        res.status(400).json({
+            message: "Ticket id must be a positive integer"
+        });
+        return;
+    }
+
+    const ticketId = Number(id);
+
+    if (!Number.isSafeInteger(ticketId) || ticketId > 2147483647) {
+        res.status(400).json({
+            message: "Ticket id is out of range"
+        });
+        return;
+    }
+
+    const { status } = req.body ?? {};
+
+    const allowedStatuses: readonly TicketStatus[] = [
+        "requested",
+        "processed",
+        "received"
+    ];
+
+    if (
+        typeof status !== "string" ||
+        !allowedStatuses.includes(status as TicketStatus)
+    ) {
+        res.status(400).json({
+            message: "Status must be requested, processed or received"
+        });
+        return;
+    }
+
+    try {
+        const ticket = await updateTicketStatus(
+            ticketId,
+            status as TicketStatus
+        );
+
+        if (!ticket) {
+            res.status(404).json({
+                message: "Ticket not found"
+            });
+            return;
+        }
+
+        res.status(200).json(ticket);
     } catch (error) {
         next(error);
     }
