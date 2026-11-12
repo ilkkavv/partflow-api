@@ -4,8 +4,7 @@ import {
     createTicket,
     type RequestItem,
     getTicketById,
-    type Ticket,
-    type TicketStatus
+    type Ticket
 } from "../repositories/ticket-repository.js";
 
 const router = Router();
