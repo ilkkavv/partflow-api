@@ -1,4 +1,5 @@
 @baseUrl = http://localhost:3000
+@ticketId = 1
 
 ### Get all tickets
 GET {{baseUrl}}/api/ticket
@@ -21,6 +22,24 @@ Content-Type: application/json
       "quantity": 2
     }
   ]
+}
+
+### Update ticket status — expected 200
+PATCH {{baseUrl}}/api/ticket/{{ticketId}}/status
+x-api-key: {{$dotenv API_KEY}}
+Content-Type: application/json
+
+{
+  "status": "processed"
+}
+
+### Invalid status — expected 400
+PATCH {{baseUrl}}/api/ticket/{{ticketId}}/status
+x-api-key: {{$dotenv API_KEY}}
+Content-Type: application/json
+
+{
+  "status": "invalid"
 }
 
 ### Missing API key — expected 401
