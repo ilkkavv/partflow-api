@@ -28,13 +28,13 @@ export async function getAllTickets(): Promise<Ticket[]> {
     return result.rows;
 }
 
-export async function getTicketById(id: number): Promise<Ticket[]> {
+export async function getTicketById(id: number): Promise<Ticket | null> {
     const result = await pool.query<Ticket>(
         "SELECT * FROM ticket WHERE id = $1",
         [id]
     );
 
-    return result.rows;
+    return result.rows[0] ?? null;
 }
 
 export async function createTicket(
