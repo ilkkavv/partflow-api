@@ -1,0 +1,31 @@
+@baseUrl = http://localhost:3000
+
+### Get all tickets
+GET {{baseUrl}}/api/ticket
+x-api-key: {{$dotenv API_KEY}}
+Accept: application/json
+
+### Create ticket
+POST {{baseUrl}}/api/ticket
+x-api-key: {{$dotenv API_KEY}}
+Content-Type: application/json
+
+{
+  "requester_id": "550e8400-e29b-41d4-a716-446655440000",
+  "request_items": [
+    {
+      "part_id": "PART-001",
+      "name": "Laakeri",
+      "description": "Kuljettimen vaihtolaakeri",
+      "manufacturer_id": "MAN-001",
+      "quantity": 2
+    }
+  ]
+}
+
+### Missing API key — expected 401
+GET {{baseUrl}}/api/ticket
+
+### Invalid API key — expected 401
+GET {{baseUrl}}/api/ticket
+x-api-key: invalid-key
