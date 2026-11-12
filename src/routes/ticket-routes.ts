@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
     getAllTickets,
     createTicket,
+    deleteTicket,
     type RequestItem,
     getTicketById,
     type Ticket,
@@ -170,6 +171,41 @@ router.patch("/:id/status", async (req, res, next) => {
         }
 
         res.status(200).json(ticket);
+    } catch (error) {
+        next(error);
+    }
+});
+
+router.delete("/:id", async (req, res, next) => {
+    const id = req.params.id;
+
+    if (typeof id !== "string" || !/^[1-9]\d*$/.test(id)) {
+        res.status(400).json({
+            message: "Ticket id must be a positive integer"
+        });
+        return;
+    }
+
+    const ticketId = Number(id);
+
+    if (!Number.isSafeInteger(ticketId) || ticketId > 2147483647) {
+        res.status(400).json({
+            message: "Ticket id is out of range"
+        });
+        return;
+    }
+
+    try {
+        const deleted = await deleteTicket(ticketId);
+
+        if (!deleted) {
+            res.status(404).json({
+                message: "Ticket not found"
+            });
+            return;
+        }
+
+        res.status(204).send();
     } catch (error) {
         next(error);
     }
