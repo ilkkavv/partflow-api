@@ -61,7 +61,9 @@ export async function getAllTickets(): Promise<Ticket[]> {
     return result.rows;
 }
 
-export async function getTicketById(id: number): Promise<Ticket | null> {
+export async function getTicketsByRequesterId(
+    requesterId: string
+): Promise<Ticket[]> {
     const result = await pool.query<Ticket>(`
         SELECT
             ticket.*,
@@ -83,11 +85,12 @@ export async function getTicketById(id: number): Promise<Ticket | null> {
         FROM ticket
         LEFT JOIN ticket_item
             ON ticket_item.ticket_id = ticket.id
-        WHERE ticket.id = $1
-        GROUP BY ticket.id;
-    `, [id]);
+        WHERE ticket.requester_id = $1
+        GROUP BY ticket.id
+        ORDER BY ticket.created_at DESC;
+    `, [requesterId]);
 
-    return result.rows[0] ?? null;
+    return result.rows;
 }
 
 export async function createTicket(
