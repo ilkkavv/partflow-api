@@ -4,7 +4,7 @@ import {
     createTicket,
     deleteTicket,
     type RequestItem,
-    getTicketById,
+    getTicketsByRequesterId,
     type Ticket,
     type TicketStatus,
     updateTicketStatus
@@ -27,19 +27,18 @@ router.get("/", async (_req, res, next) => {
 
 router.get("/:id", async (req, res, next) => {
     try {
-        const id = Number(req.params.id);
+        const requesterId = req.params.id;
 
-        if (!Number.isInteger(id) || id < 1) {
-            return res.status(400).json({ error: "Invalid ticket ID" });
+        const uuidRegex =
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+        if (!uuidRegex.test(requesterId)) {
+            return res.status(400).json({ error: "Invalid requester ID" });
         }
 
-        const ticket = await getTicketById(id);
+        const tickets = await getTicketsByRequesterId(requesterId);
 
-        if (!ticket) {
-            return res.status(404).json({ error: "Ticket not found" });
-        }
-
-        return res.json(ticket);
+        return res.json(tickets);
     } catch (error) {
         next(error);
     }
