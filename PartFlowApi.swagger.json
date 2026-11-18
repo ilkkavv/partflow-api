@@ -1,0 +1,394 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "PartFlow API",
+    "description": "REST API for managing PartFlow spare-part tickets.",
+    "version": "0.0.1"
+  },
+  "host": "pa-6b032b035486427eabecb97ac98c89fd.ecs.eu-central-1.on.aws",
+  "basePath": "/api",
+  "schemes": [
+    "https"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "securityDefinitions": {
+    "apiKey": {
+      "type": "apiKey",
+      "name": "x-api-key",
+      "in": "header"
+    }
+  },
+  "security": [
+    {
+      "apiKey": []
+    }
+  ],
+  "paths": {
+    "/ticket": {
+      "get": {
+        "summary": "Get all tickets",
+        "description": "Returns all PartFlow tickets and their items.",
+        "operationId": "GetTickets",
+        "responses": {
+          "200": {
+            "description": "Tickets returned successfully.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Ticket"
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or missing API key."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a ticket",
+        "description": "Creates a new ticket with one or more request items.",
+        "operationId": "CreateTicket",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CreateTicketRequest"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Ticket created successfully.",
+            "schema": {
+              "$ref": "#/definitions/CreatedTicket"
+            }
+          },
+          "400": {
+            "description": "Invalid request."
+          },
+          "401": {
+            "description": "Invalid or missing API key."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/ticket/{id}": {
+      "get": {
+        "summary": "Get tickets by requester ID",
+        "description": "Returns all tickets created by the specified Microsoft Entra user.",
+        "operationId": "GetTicketsByRequesterId",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tickets returned successfully.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Ticket"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid requester ID."
+          },
+          "401": {
+            "description": "Invalid or missing API key."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a ticket",
+        "description": "Deletes a ticket and its items. Only received or cancelled tickets can be deleted.",
+        "operationId": "DeleteTicket",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Ticket deleted successfully."
+          },
+          "400": {
+            "description": "Invalid ticket ID."
+          },
+          "401": {
+            "description": "Invalid or missing API key."
+          },
+          "409": {
+            "description": "The ticket does not exist or its status does not allow deletion."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    },
+    "/ticket/{id}/status": {
+      "patch": {
+        "summary": "Update ticket status",
+        "description": "Changes the status of a ticket.",
+        "operationId": "UpdateTicketStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/UpdateStatusRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status updated successfully.",
+            "schema": {
+              "$ref": "#/definitions/Ticket"
+            }
+          },
+          "400": {
+            "description": "Invalid ticket ID or status."
+          },
+          "401": {
+            "description": "Invalid or missing API key."
+          },
+          "404": {
+            "description": "Ticket not found."
+          },
+          "500": {
+            "description": "Internal server error."
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "CreateTicketRequest": {
+      "type": "object",
+      "required": [
+        "requester_id",
+        "request_items"
+      ],
+      "properties": {
+        "requester_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "request_items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/CreateTicketItem"
+          }
+        }
+      }
+    },
+    "CreateTicketItem": {
+      "type": "object",
+      "required": [
+        "quantity"
+      ],
+      "properties": {
+        "part_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "manufacturer_id": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1
+        }
+      }
+    },
+    "UpdateStatusRequest": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "requested",
+            "processed",
+            "received",
+            "cancelled"
+          ]
+        }
+      }
+    },
+    "Ticket": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "requester_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "machine_id": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "requested",
+            "processed",
+            "received",
+            "cancelled"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "needed_by": {
+          "type": "string",
+          "format": "date",
+          "x-nullable": true
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TicketItem"
+          }
+        }
+      }
+    },
+    "CreatedTicket": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "requester_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "machine_id": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "requested",
+            "processed",
+            "received",
+            "cancelled"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "needed_by": {
+          "type": "string",
+          "format": "date",
+          "x-nullable": true
+        },
+        "request_item": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TicketItem"
+          }
+        }
+      }
+    },
+    "TicketItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "ticket_id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "part_id": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "name": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "description": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "manufacturer_id": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "quantity": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "photo": {
+          "type": "string",
+          "format": "byte",
+          "x-nullable": true
+        }
+      }
+    }
+  }
+}
