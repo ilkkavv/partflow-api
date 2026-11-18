@@ -11,7 +11,6 @@ This repository contains the containerized backend and database schema for PartF
 
 - [PartFlow Backend](#partflow-backend)
   - [Table of Contents](#table-of-contents)
-  - [Project Structure](#project-structure)
   - [Local Development](#local-development)
     - [Prerequisites](#prerequisites)
     - [Clone the Repository](#clone-the-repository)
@@ -24,27 +23,7 @@ This repository contains the containerized backend and database schema for PartF
     - [Development Workflow](#development-workflow)
       - [Switch to the Development Branch](#switch-to-the-development-branch)
       - [Create a Development Branch](#create-a-development-branch)
-
-## Project Structure
-
-```text
-partflow-backend/
-├── src/
-│   ├── db/             - Database connection and connection pool configuration.
-│   ├── middleware/     - Authentication and other Express middleware.
-│   ├── repositories/   - Database operations and SQL queries.
-│   ├── routes/         - REST API endpoints and HTTP request handling.
-│   │
-│   ├── app.ts          - Express application configuration and route registration.
-│   └── index.ts        - Application entry point and HTTP server startup.
-│
-├── database/
-├── Dockerfile
-├── compose.yml
-├── package.json
-└── tsconfig.json
-```
-
+  - [Project Structure](#project-structure)
 
 ## Local Development
 
@@ -283,3 +262,23 @@ git switch -c feature/your-feature-name
 Use the appropriate branch prefix for your changes.
 
 For branch naming conventions, contribution rules, and Git workflow instructions, see the [Development Guidelines](./docs/GUIDELINES.md).
+
+## Project Structure
+
+```text
+partflow-backend/
+├── src/
+│   ├── db/             - Database connection and connection pool configuration.
+│   ├── middleware/     - Authentication and other Express middleware.
+│   ├── repositories/   - Database operations and SQL queries.
+│   ├── routes/         - REST API endpoints and HTTP request handling.
+│   │
+│   ├── app.ts          - Express application configuration and route registration.
+│   └── index.ts        - Application entry point and HTTP server startup.
+│
+├── database/
+├── docs/
+├── Dockerfile
+├── package.json
+└── tsconfig.json
+```
