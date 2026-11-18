@@ -10,7 +10,7 @@ This repository contains the containerized backend and database schema for PartF
   - [Table of Contents](#table-of-contents)
   - [PartFlow Project](#partflow-project)
     - [Why a Custom Backend?](#why-a-custom-backend)
-  - [Backend Responsibilities](#backend-responsibilities)
+    - [Backend Responsibilities](#backend-responsibilities)
     - [Architecture](#architecture)
     - [Prototype Scope](#prototype-scope)
     - [Cloud Deployment](#cloud-deployment)
@@ -50,7 +50,7 @@ For this reason, the project uses a custom REST API and a PostgreSQL database as
 
 This approach allows the Power Apps applications to share the same data without connecting directly to the database.
 
-## Backend Responsibilities
+### Backend Responsibilities
 
 This backend is responsible for:
 
