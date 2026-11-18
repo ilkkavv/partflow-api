@@ -32,6 +32,12 @@ export interface Ticket {
     items: TicketItem[];
 }
 
+/**
+ * Retrieves all tickets with their associated items.
+ * Items are aggregated into a JSON array, and photos are encoded as Base64.
+ *
+ * @returns All tickets ordered by ID in ascending order.
+ */
 export async function getAllTickets(): Promise<Ticket[]> {
     const result = await pool.query<Ticket>(`
         SELECT
@@ -61,6 +67,13 @@ export async function getAllTickets(): Promise<Ticket[]> {
     return result.rows;
 }
 
+/**
+ * Retrieves all tickets belonging to a specific requester.
+ * Items are aggregated into a JSON array, and photos are encoded as Base64.
+ *
+ * @param requesterId - UUID of the requester.
+ * @returns Matching tickets ordered by creation date, newest first.
+ */
 export async function getTicketsByRequesterId(
     requesterId: string
 ): Promise<Ticket[]> {
@@ -93,6 +106,14 @@ export async function getTicketsByRequesterId(
     return result.rows;
 }
 
+/**
+ * Creates a ticket and its associated items in a single transaction.
+ * Rolls back all changes if any database operation fails.
+ *
+ * @param requesterId - UUID of the requester.
+ * @param items - Items to include in the ticket.
+ * @returns The created ticket with its saved items.
+ */
 export async function createTicket(
     requesterId: string,
     items: RequestItem[]
@@ -151,6 +172,13 @@ export async function createTicket(
     }
 }
 
+/**
+ * Updates the status of an existing ticket.
+ *
+ * @param ticketId - ID of the ticket to update.
+ * @param status - New status for the ticket.
+ * @returns The updated ticket, or undefined if no matching ticket exists.
+ */
 export async function updateTicketStatus(
     ticketId: number,
     status: TicketStatus
@@ -167,6 +195,13 @@ export async function updateTicketStatus(
     return result.rows[0];
 }
 
+/**
+ * Deletes a ticket only if its status is cancelled or received.
+ * Associated ticket items are also deleted through the database foreign key cascade.
+ *
+ * @param ticketId - ID of the ticket to delete.
+ * @returns True if a ticket was deleted, otherwise false.
+ */
 export async function deleteTicket(ticketId: number): Promise<boolean> {
     const result = await pool.query(
         `DELETE FROM ticket
