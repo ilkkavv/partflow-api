@@ -3,12 +3,14 @@ import {
     getAllTickets,
     createTicket,
     deleteTicket,
-    type RequestItem,
     getTicketsByRequesterId,
-    type Ticket,
-    type TicketStatus,
     updateTicketStatus
 } from "../repositories/ticket-repository.js";
+
+import type {
+    RequestItem,
+    TicketStatus
+} from "../types/ticket.js";
 
 const router = Router();
 
