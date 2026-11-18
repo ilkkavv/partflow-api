@@ -26,6 +26,7 @@ This repository contains the containerized backend and database schema for PartF
     - [Endpoints](#endpoints)
     - [Ticket Deletion](#ticket-deletion)
   - [Data Model](#data-model)
+  - [Business Rules](#business-rules)
   - [Local Development](#local-development)
     - [Prerequisites](#prerequisites)
     - [Clone the Repository](#clone-the-repository)
@@ -178,6 +179,24 @@ The PostgreSQL database stores purchase request tickets and their requested spar
 - Ticket status represents the current stage of the purchase request process.
 
 For table definitions, relationships, constraints, and database setup instructions, see the [database documentation](./database/DATABASE.md).
+
+## Business Rules
+
+Ticket statuses represent the current stage of a purchase request:
+
+- `requested` – The ticket has been submitted and is waiting to be processed.
+- `processed` – The ticket is being handled by a buyer.
+- `received` – The requested items have been received.
+- `cancelled` – The purchase request has been cancelled.
+
+Only tickets with the `received` or `cancelled` status can be deleted. Tickets that are still active in the purchasing process are protected from deletion.
+
+The requester and buyer applications use the same backend but provide different workflows:
+
+- The requester application uses `requester_id` to identify and display tickets created by the current user.
+- The buyer application can view all submitted tickets and update their statuses.
+
+The current prototype uses a shared API key for accessing protected endpoints. A production implementation would require identity-based authentication and server-side authorization for enforcing user- and role-specific access.
 
 ## Local Development
 
