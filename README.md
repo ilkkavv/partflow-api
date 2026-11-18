@@ -1,8 +1,8 @@
 # PartFlow Backend
 
-**PartFlow** is an application designed to simplify and streamline the spare parts procurement process.
+**PartFlow** is a proof-of-concept application designed to simplify and streamline the spare parts procurement process.
 
-This repository contains the backend and database components of PartFlow, providing a REST API built with Node.js, Express, and TypeScript.
+This repository contains the containerized backend and database schema for PartFlow. The backend provides a REST API built with Node.js, Express, and TypeScript, with PostgreSQL used for persistent data storage. It is one component of the wider PartFlow solution, which also includes Microsoft Power Apps frontend applications and a Power Platform custom connector.
 
 > [!IMPORTANT]
 > Before contributing to the project, please read the [Development Guidelines](./docs/GUIDELINES.md) for the shared development practices, Git workflow, and coding conventions.
