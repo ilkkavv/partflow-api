@@ -25,6 +25,7 @@ This repository contains the containerized backend and database schema for PartF
     - [Authentication](#authentication)
     - [Endpoints](#endpoints)
     - [Ticket Deletion](#ticket-deletion)
+  - [Data Model](#data-model)
   - [Local Development](#local-development)
     - [Prerequisites](#prerequisites)
     - [Clone the Repository](#clone-the-repository)
@@ -166,6 +167,17 @@ Example response:
   "message": "Only received or cancelled tickets can be deleted"
 }
 ```
+
+## Data Model
+
+The PostgreSQL database stores purchase request tickets and their requested spare-part items.
+
+- Each ticket is associated with its creator through the `requester_id` field.
+- A ticket can contain one or more requested items.
+- Each requested item belongs to a single ticket.
+- Ticket status represents the current stage of the purchase request process.
+
+For table definitions, relationships, constraints, and database setup instructions, see the [database documentation](./database/DATABASE.md).
 
 ## Local Development
 
