@@ -4,9 +4,6 @@
 
 This repository contains the containerized backend and database schema for PartFlow. The backend provides a REST API built with Node.js, Express, and TypeScript, with PostgreSQL used for persistent data storage. It is one component of the wider PartFlow solution, which also includes Microsoft Power Apps frontend applications and a Power Platform custom connector.
 
-> [!IMPORTANT]
-> Before contributing to the project, please read the [Development Guidelines](./docs/GUIDELINES.md) for the shared development practices, Git workflow, and coding conventions.
-
 ## Table of Contents
 
 - [PartFlow Backend](#partflow-backend)
@@ -303,6 +300,9 @@ Replace `your-api-key` with the value configured in your `.env` file.
 ### Development Workflow
 
 If you plan to contribute to the project, follow the development workflow below.
+
+> [!IMPORTANT]
+> Before contributing to the project, please read the [Development Guidelines](./docs/GUIDELINES.md) for the shared development practices, Git workflow, and coding conventions.
 
 #### Switch to the Development Branch
 
