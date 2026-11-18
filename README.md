@@ -142,7 +142,7 @@ API keys and other credentials must not be committed to version control or inclu
 | -------- | ------------------------ | ---------------------------------------------------------- |
 | `GET`    | `/`                      | Check whether the API is running                           |
 | `GET`    | `/api/ticket`            | Retrieve all tickets and their requested items             |
-| `GET`    | `/api/ticket/:id`        | Retrieve a ticket by requester ID                          |
+| `GET`    | `/api/ticket/:id`        | Retrieve all tickets associated with a requester ID        |
 | `POST`   | `/api/ticket`            | Create a ticket and its requested items                    |
 | `PATCH`  | `/api/ticket/:id/status` | Update a ticket's status                                   |
 | `DELETE` | `/api/ticket/:id`        | Delete a ticket if its status is `received` or `cancelled` |
@@ -245,30 +245,31 @@ Refer to the [PostgreSQL documentation](https://www.postgresql.org/docs/) for in
 Once the database has been created, initialize it by running the following command from the repository root:
 
 ```bash
-psql -d <database> -f database/schema.sql
+psql -h localhost -p 5432 -U <user> -d <database> -f database/schema.sql
 ```
 
 This will create the database schema.
+
+> [!WARNING]
+> The schema initialization script drops the existing ticket tables and all data stored in them. Run it only when initializing or resetting a development database.
 
 **Note:** For more information about the project database, see the [Database Documentation](./database/DATABASE.md).
 
 ### Environment Variables
 
-Create a `.env` file in the project root:
+Create a local environment file from the provided template:
 
-```env
-PORT=3000
-
-API_KEY=replace-with-a-secure-api-key
-
-DB_HOST=localhost
-DB_PORT=5432
-DB_USER=postgres
-DB_PASSWORD=replace-with-your-database-password
-DB_NAME=partflow
+```bash
+cp .env.example .env
 ```
 
-Configure the database variables to match your PostgreSQL setup.
+On Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Update the values in .env to match your local environment.
 
 The application uses the following environment variables:
 
@@ -388,7 +389,7 @@ docker run --rm \
 
 Make sure `DB_HOST=host.docker.internal` is also configured in `.env`.
 
-If the backend connects remote PostgreSQL server, set `DB_HOST` to the database endpoint instead.
+If the backend connects to a remote PostgreSQL server, set `DB_HOST` to the database endpoint instead.
 
 ### Testing the Local API
 
@@ -456,7 +457,12 @@ partflow-backend/
 │   └── index.ts        - Application entry point and HTTP server startup.
 │
 ├── database/
+│   ├── schema.sql       - Database schema initialization
+│   └── seed.sql         - Optional development seed data
 ├── docs/
+│   └── GUIDELINES.md    - Shared development guidelines
+├── .env.example         - Environment variable template
+├── requests.http        - Example requests for manual API testing
 ├── Dockerfile
 ├── openapi.json
 ├── package.json
@@ -473,3 +479,5 @@ AI was mainly used to:
 - Assist with troubleshooting application, database, and cloud deployment issues
 - Support the creation and configuration of the Power Apps custom connector
 - Review and improve project documentation
+
+All AI-generated suggestions were reviewed, adapted to the project requirements, and tested before being included in the project.
