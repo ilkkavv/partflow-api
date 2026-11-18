@@ -469,7 +469,7 @@ partflow-backend/
 ├── .env.example         - Environment variable template
 ├── requests.http        - Example requests for manual API testing
 ├── Dockerfile
-├── openapi.json
+├── PartFlowApi.swagger.json
 ├── package.json
 └── tsconfig.json
 ```
