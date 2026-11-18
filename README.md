@@ -436,6 +436,7 @@ partflow-backend/
 ├── database/
 ├── docs/
 ├── Dockerfile
+├── openapi.json
 ├── package.json
 └── tsconfig.json
 ```
