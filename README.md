@@ -11,6 +11,12 @@ This repository contains the containerized backend and database schema for PartF
 
 - [PartFlow Backend](#partflow-backend)
   - [Table of Contents](#table-of-contents)
+  - [PartFlow Project](#partflow-project)
+    - [Why a Custom Backend?](#why-a-custom-backend)
+  - [Backend Responsibilities](#backend-responsibilities)
+    - [Architecture](#architecture)
+    - [Prototype Scope](#prototype-scope)
+    - [Cloud Deployment](#cloud-deployment)
   - [Local Development](#local-development)
     - [Prerequisites](#prerequisites)
     - [Clone the Repository](#clone-the-repository)
@@ -24,6 +30,67 @@ This repository contains the containerized backend and database schema for PartF
       - [Switch to the Development Branch](#switch-to-the-development-branch)
       - [Create a Development Branch](#create-a-development-branch)
   - [Project Structure](#project-structure)
+
+## PartFlow Project
+
+PartFlow is a proof-of-concept application for creating and managing purchase request tickets and their requested items.
+
+The project includes:
+
+- Microsoft Power Apps applications for the user interfaces
+- A Power Platform custom connector for communicating with the backend
+- This Node.js and Express REST API
+- A PostgreSQL database for persistent data storage
+- AWS infrastructure for hosting the backend and database
+
+PartFlow was developed as part of the **Multidisciplinary Software Project** course at **Tampere University of Applied Sciences (TAMK)**. The course was carried out in collaboration with **Hochschule München University of Applied Sciences**.
+
+### Why a Custom Backend?
+
+Microsoft Dataverse would have been a natural data platform for an application built with Power Apps. However, the Microsoft licenses available to the project did not include access to Dataverse.
+
+For this reason, the project uses a custom REST API and a PostgreSQL database as its data and integration layer. The Power Apps applications communicate with the API through a Power Platform custom connector.
+
+This approach allows the Power Apps applications to share the same data without connecting directly to the database.
+
+## Backend Responsibilities
+
+This backend is responsible for:
+
+- Providing REST API endpoints for creating, retrieving, updating, and deleting purchase request tickets
+- Storing tickets and their requested spare-part items in PostgreSQL
+- Managing ticket statuses throughout the purchase request process
+- Associating each ticket with its creator through the `requester_id` field
+- Enabling the requester application to identify and display tickets created by the current user
+- Enabling the buyer application to view and process all submitted tickets
+- Providing a shared integration point for the PartFlow Power Apps applications
+
+The backend is implemented with Node.js, TypeScript, and Express.
+
+### Architecture
+
+The main data flow is:
+
+`Power Apps → Custom Connector → REST API → PostgreSQL`
+
+The frontend applications do not connect directly to PostgreSQL. All database operations are handled by this backend.
+
+### Prototype Scope
+
+PartFlow was developed as a proof of concept and is not intended to be a production-ready system.
+
+The backend and database are intentionally limited in scope to support the requirements of the course prototype. A production implementation would require further work in areas such as identity-based authentication, fine-grained authorization, automated database migrations, monitoring, testing, scalability, and operational resilience.
+
+### Cloud Deployment
+
+The prototype backend and database are deployed to AWS using:
+
+- Amazon ECR for storing the Docker image
+- Amazon ECS for running the containerized backend
+- Amazon RDS for PostgreSQL
+- AWS security groups for controlling network access
+
+The cloud deployment is intended for demonstration and course project use.
 
 ## Local Development
 
