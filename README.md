@@ -12,12 +12,18 @@ This repository contains the containerized backend and database schema for PartF
 - [PartFlow Backend](#partflow-backend)
   - [Table of Contents](#table-of-contents)
   - [Project Structure](#project-structure)
-  - [Getting Started](#getting-started)
+  - [Local Development](#local-development)
     - [Prerequisites](#prerequisites)
     - [Clone the Repository](#clone-the-repository)
-    - [Create a Development Branch](#create-a-development-branch)
-    - [Install Dependencies](#install-dependencies)
-    - [Start the Development Server](#start-the-development-server)
+    - [PostgreSQL Database](#postgresql-database)
+    - [Environment Variables](#environment-variables)
+    - [Running with Node.js](#running-with-nodejs)
+    - [Running with Docker](#running-with-docker)
+      - [Connecting Docker to PostgreSQL](#connecting-docker-to-postgresql)
+    - [Testing the Local API](#testing-the-local-api)
+    - [Development Workflow](#development-workflow)
+      - [Switch to the Development Branch](#switch-to-the-development-branch)
+      - [Create a Development Branch](#create-a-development-branch)
 
 ## Project Structure
 
@@ -39,7 +45,10 @@ partflow-backend/
 └── tsconfig.json
 ```
 
-## Getting Started
+
+## Local Development
+
+This section explains how to set up and run the PartFlow backend locally using Node.js or Docker. It also provides development workflow instructions for contributors.
 
 ### Prerequisites
 
@@ -48,8 +57,10 @@ Make sure the following tools are installed:
 - Git
 - Node.js 24 LTS
 - npm (included with Node.js)
+- PostgreSQL
+- Docker or Docker Desktop (optional, for containerized execution)
 
-Verify your installations:
+Verify your Git and Node.js installations:
 
 ```bash
 git --version
@@ -66,24 +77,61 @@ git clone https://gitlab.lrz.de/studi_projects/2026ws27_d3i/c3-resand/prototype/
 cd partflow-backend
 ```
 
-Switch to the development branch:
+### PostgreSQL Database
+
+The backend requires a PostgreSQL database.
+
+Refer to the [PostgreSQL documentation](https://www.postgresql.org/docs/) for instructions on how to:
+
+- Install PostgreSQL
+- Start the database server
+- Create a new database
+
+Once the database has been created, initialize it by running the following command from the repository root:
 
 ```bash
-git switch develop
+psql -d <database> -f database/schema.sql
 ```
 
-### Create a Development Branch
+This will create the database schema.
 
-Before making changes, create a new branch from the latest develop:
+**Note:** For more information about the project database, see the [Database Documentation](./database/DATABASE.md).
 
-```bash
-git pull origin develop
-git switch -c feature/your-feature-name
+### Environment Variables
+
+Create a `.env` file in the project root:
+
+```env
+PORT=3000
+
+API_KEY=replace-with-a-secure-api-key
+
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=postgres
+DB_PASSWORD=replace-with-your-database-password
+DB_NAME=partflow
 ```
 
-Use the appropriate branch prefix for your changes. See the [Development Guidelines](./docs/GUIDELINES.md) for branch naming conventions and Git workflow instructions.
+Configure the database variables to match your PostgreSQL setup.
 
-### Install Dependencies
+The application uses the following environment variables:
+
+| Variable      | Required | Description                                                |
+| ------------- | -------- | ---------------------------------------------------------- |
+| `PORT`        | No       | Port on which the HTTP server listens. Defaults to `3000`. |
+| `API_KEY`     | Yes      | API key required in the `x-api-key` request header.        |
+| `DB_HOST`     | Yes      | Hostname or endpoint of the PostgreSQL database.           |
+| `DB_PORT`     | Yes      | PostgreSQL port, typically `5432`.                         |
+| `DB_USER`     | Yes      | PostgreSQL username.                                       |
+| `DB_PASSWORD` | Yes      | PostgreSQL password.                                       |
+| `DB_NAME`     | Yes      | Name of the PostgreSQL database.                           |
+
+Use a long, randomly generated value for `API_KEY`.
+
+**Important:** Do not commit the `.env` file or any real credentials to version control.
+
+### Running with Node.js
 
 Install the project dependencies from the repository root:
 
@@ -91,20 +139,147 @@ Install the project dependencies from the repository root:
 npm install
 ```
 
-### Start the Development Server
-
-Start the Express backend server from the repository root:
+For development, start the Express backend server with:
 
 ```bash
 npm run dev
 ```
 
-The server will start locally at:
+Alternatively, build and run the compiled application:
+
+```bash
+npm run build
+npm start
+```
+
+The API should then be available at:
 
 ```text
 http://localhost:3000
 ```
 
-Open the URL in your browser to verify that the server is running.
+To stop the server, press **Ctrl + C** in the terminal.
 
-To stop the development server, press **Ctrl + C** in the terminal.
+### Running with Docker
+
+The backend can also be run inside a Docker container.
+
+Build the Docker image from the repository root:
+
+```bash
+docker build -t partflow-backend .
+```
+
+Start the container using the environment variables from `.env`:
+
+```bash
+docker run --rm \
+  --name partflow-backend \
+  --env-file .env \
+  -p 3000:3000 \
+  partflow-backend
+```
+
+For Windows PowerShell, the command can be written on a single line:
+
+```powershell
+docker run --rm --name partflow-backend --env-file .env -p 3000:3000 partflow-backend
+```
+
+The API should then be available at:
+
+```text
+http://localhost:3000
+```
+
+To view the container logs from another terminal:
+
+```bash
+docker logs -f partflow-backend
+```
+
+To stop the container:
+
+```bash
+docker stop partflow-backend
+```
+
+#### Connecting Docker to PostgreSQL
+
+Inside a Docker container, `localhost` refers to the container itself, not the host computer.
+
+If PostgreSQL is running directly on Windows or macOS, set the following value in `.env`:
+
+```env
+DB_HOST=host.docker.internal
+```
+
+On Linux, add the following host mapping to the `docker run` command:
+
+```bash
+--add-host=host.docker.internal:host-gateway
+```
+
+For example:
+
+```bash
+docker run --rm \
+  --name partflow-backend \
+  --add-host=host.docker.internal:host-gateway \
+  --env-file .env \
+  -p 3000:3000 \
+  partflow-backend
+```
+
+Make sure `DB_HOST=host.docker.internal` is also configured in `.env`.
+
+If the backend connects remote PostgreSQL server, set `DB_HOST` to the database endpoint instead.
+
+### Testing the Local API
+
+Once the backend is running, verify that it responds to HTTP requests.
+
+Test the root endpoint using curl:
+
+```bash
+curl http://localhost:3000/
+```
+
+To test a protected endpoint, include the configured API key in the `x-api-key` request header:
+
+```bash
+curl -H "x-api-key: your-api-key" \
+  http://localhost:3000/api/ticket
+```
+
+Replace `your-api-key` with the value configured in your `.env` file.
+
+### Development Workflow
+
+If you plan to contribute to the project, follow the development workflow below.
+
+#### Switch to the Development Branch
+
+Switch to the `develop` branch:
+
+```bash
+git switch develop
+```
+
+Pull the latest changes:
+
+```bash
+git pull origin develop
+```
+
+#### Create a Development Branch
+
+Before making changes, create a new branch from the latest `develop`:
+
+```bash
+git switch -c feature/your-feature-name
+```
+
+Use the appropriate branch prefix for your changes.
+
+For branch naming conventions, contribution rules, and Git workflow instructions, see the [Development Guidelines](./docs/GUIDELINES.md).
