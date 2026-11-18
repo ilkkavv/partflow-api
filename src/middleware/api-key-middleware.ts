@@ -10,6 +10,13 @@ if (!expectedKey) {
 
 const expectedKeyBuffer = Buffer.from(expectedKey);
 
+/**
+ * Validates the API key provided in the request header.
+ * Uses a timing-safe comparison to prevent timing attacks.
+ *
+ * @returns Continues to the next middleware if the key is valid,
+ * otherwise responds with HTTP 401.
+ */
 const apiKeyMiddleware: RequestHandler = (req, res, next) => {
     const providedKey = req.get("x-api-key");
 
