@@ -8,7 +8,7 @@
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
 
-**PartFlow** is a proof-of-concept application designed to simplify and streamline the spare parts procurement process.
+**PartFlow** is a proof-of-concept application developed for a client organization seeking to simplify and improve its spare parts procurement process.
 
 This repository contains the containerized backend and database schema for PartFlow. The backend provides a REST API built with Node.js, Express, and TypeScript, with PostgreSQL used for persistent data storage. It is one component of the wider PartFlow solution, which also includes Microsoft Power Apps frontend applications and a Power Platform custom connector.
 
@@ -46,7 +46,9 @@ This repository contains the containerized backend and database schema for PartF
 
 ## PartFlow Project
 
-PartFlow is a proof-of-concept application for creating and managing purchase request tickets and their requested items.
+PartFlow was developed in response to a client need to improve how spare-part requests are created, communicated, and processed between requesters and buyers.
+
+The proof-of-concept application allows requesters to create purchase request tickets containing one or more spare-part items. A separate buyer application provides a shared view for updating the statuses of submitted tickets.
 
 The project includes:
 
