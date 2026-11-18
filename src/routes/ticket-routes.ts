@@ -12,6 +12,11 @@ import {
 
 const router = Router();
 
+/**
+ * Retrieves all tickets with their associated items.
+ *
+ * @returns HTTP 200 with all tickets, or forwards errors to error middleware.
+ */
 router.get("/", async (_req, res, next) => {
     try {
         console.log("GET /api/ticket received");
@@ -25,6 +30,12 @@ router.get("/", async (_req, res, next) => {
     }
 });
 
+/**
+ * Retrieves all tickets belonging to a specific requester.
+ *
+ * @param req.params.id - Requester's UUID.
+ * @returns HTTP 200 with matching tickets, or HTTP 400 if the UUID is invalid.
+ */
 router.get("/:id", async (req, res, next) => {
     try {
         const requesterId = req.params.id;
@@ -44,6 +55,14 @@ router.get("/:id", async (req, res, next) => {
     }
 });
 
+/**
+ * Creates a ticket with its associated request items.
+ * Validates the requester UUID, item array, quantities and optional text fields.
+ *
+ * @body requester_id - UUID of the requester.
+ * @body request_items - Non-empty array of requested items.
+ * @returns HTTP 201 with the created ticket, or HTTP 400 if the input is invalid.
+ */
 router.post("/", async (req, res, next) => {
     const { requester_id, request_items } = req.body ?? {};
 
@@ -119,6 +138,14 @@ router.post("/", async (req, res, next) => {
     }
 });
 
+/**
+ * Updates the status of an existing ticket.
+ *
+ * @param req.params.id - ID of the ticket to update.
+ * @body status - New ticket status.
+ * @returns HTTP 200 with the updated ticket, HTTP 400 for invalid input,
+ * or HTTP 404 if the ticket does not exist.
+ */
 router.patch("/:id/status", async (req, res, next) => {
     const id = req.params.id;
 
@@ -176,6 +203,13 @@ router.patch("/:id/status", async (req, res, next) => {
     }
 });
 
+/**
+ * Deletes a ticket if its status is received or cancelled.
+ *
+ * @param req.params.id - ID of the ticket to delete.
+ * @returns HTTP 204 if deleted, HTTP 409 if deletion is not allowed
+ * or the ticket does not exist, and HTTP 400 for an invalid ID.
+ */
 router.delete("/:id", async (req, res, next) => {
     const id = req.params.id;
 
