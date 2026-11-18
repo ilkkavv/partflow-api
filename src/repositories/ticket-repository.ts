@@ -8,7 +8,7 @@ export interface RequestItem {
     quantity: number;
 }
 
-export type TicketStatus = "requested" | "processed" | "received";
+export type TicketStatus = "requested" | "processed" | "received" | "cancelled";
 
 export interface TicketItem {
     id: number;
@@ -25,7 +25,7 @@ export interface Ticket {
     id: number;
     requester_id: string;
     machine_id: string | null;
-    status: "requested" | "processed" | "received";
+    status: TicketStatus;
     created_at: Date;
     updated_at: Date;
     needed_by: string | null;
@@ -169,7 +169,9 @@ export async function updateTicketStatus(
 
 export async function deleteTicket(ticketId: number): Promise<boolean> {
     const result = await pool.query(
-        "DELETE FROM ticket WHERE id = $1",
+        `DELETE FROM ticket
+         WHERE id = $1
+         AND status IN ('cancelled', 'received')`,
         [ticketId]
     );
 

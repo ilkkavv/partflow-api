@@ -143,7 +143,8 @@ router.patch("/:id/status", async (req, res, next) => {
     const allowedStatuses: readonly TicketStatus[] = [
         "requested",
         "processed",
-        "received"
+        "received",
+        "cancelled"
     ];
 
     if (
@@ -151,7 +152,7 @@ router.patch("/:id/status", async (req, res, next) => {
         !allowedStatuses.includes(status as TicketStatus)
     ) {
         res.status(400).json({
-            message: "Status must be requested, processed or received"
+            message: "Status must be requested, processed, received or cancelled!"
         });
         return;
     }
@@ -199,7 +200,7 @@ router.delete("/:id", async (req, res, next) => {
 
         if (!deleted) {
             res.status(404).json({
-                message: "Ticket not found"
+                message: "Ticket not found or cannot be deleted"
             });
             return;
         }
