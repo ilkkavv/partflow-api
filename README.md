@@ -1,4 +1,10 @@
-# PartFlow Backend
+# ⚙️ PartFlow Backend
+
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
 
 **PartFlow** is a proof-of-concept application designed to simplify and streamline the spare parts procurement process.
 
@@ -6,7 +12,7 @@ This repository contains the containerized backend and database schema for PartF
 
 ## Table of Contents
 
-- [PartFlow Backend](#partflow-backend)
+- [⚙️ PartFlow Backend](#️-partflow-backend)
   - [Table of Contents](#table-of-contents)
   - [PartFlow Project](#partflow-project)
     - [Why a Custom Backend?](#why-a-custom-backend)
