@@ -457,8 +457,11 @@ partflow-backend/
 │   └── index.ts        - Application entry point and HTTP server startup.
 │
 ├── database/
-│   ├── schema.sql       - Database schema initialization
-│   └── seed.sql         - Optional development seed data
+│   ├── README.md          - Database design and setup documentation.
+│   ├── NORMALIZATION.md   - Database normalization analysis.
+│   ├── schema.sql         - Authoritative PostgreSQL schema definition.
+│   ├── seed.sql           - Optional development seed data.
+│   └── diagram.png        - Diagram of the implemented database schema.
 ├── docs/
 │   └── GUIDELINES.md    - Shared development guidelines
 ├── .env.example         - Environment variable template
