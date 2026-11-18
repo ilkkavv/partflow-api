@@ -40,6 +40,7 @@ This repository contains the containerized backend and database schema for PartF
       - [Switch to the Development Branch](#switch-to-the-development-branch)
       - [Create a Development Branch](#create-a-development-branch)
   - [Project Structure](#project-structure)
+  - [AI Usage](#ai-usage)
 
 ## PartFlow Project
 
@@ -459,3 +460,14 @@ partflow-backend/
 ├── package.json
 └── tsconfig.json
 ```
+
+## AI Usage
+
+Various generative AI tools were used as learning and development aids throughout the project. Due to the limited project timeline, these tools were also used to accelerate research, troubleshooting, and documentation work.
+
+AI was mainly used to:
+
+- Clarify concepts related to Node.js, Express, TypeScript, PostgreSQL, Docker, and AWS
+- Assist with troubleshooting application, database, and cloud deployment issues
+- Support the creation and configuration of the Power Apps custom connector
+- Review and improve project documentation
