@@ -20,6 +20,11 @@ This repository contains the containerized backend and database schema for PartF
     - [Architecture](#architecture)
     - [Prototype Scope](#prototype-scope)
     - [Cloud Deployment](#cloud-deployment)
+  - [Features](#features)
+  - [API Overview](#api-overview)
+    - [Authentication](#authentication)
+    - [Endpoints](#endpoints)
+    - [Ticket Deletion](#ticket-deletion)
   - [Local Development](#local-development)
     - [Prerequisites](#prerequisites)
     - [Clone the Repository](#clone-the-repository)
@@ -94,6 +99,73 @@ The prototype backend and database are deployed to AWS using:
 - AWS security groups for controlling network access
 
 The cloud deployment is intended for demonstration and course project use.
+
+## Features
+
+- REST API for creating and retrieving purchase request tickets
+- Support for multiple requested spare-part items within a ticket
+- Ticket status management using the `requested`, `processed`, `received`, and `cancelled` states
+- Association of tickets with their creators through Microsoft Entra user IDs
+- Support for separate requester and buyer Power Apps workflows
+- Status-based deletion protection that allows only `received` and `cancelled` tickets to be deleted
+- PostgreSQL persistence
+- API key authentication using the `x-api-key` request header
+- Integration with Microsoft Power Apps through a Power Platform custom connector
+- Docker-based local development and cloud deployment
+
+## API Overview
+
+The backend provides a REST API for managing purchase request tickets and their requested items.
+
+The API is primarily consumed by the PartFlow Power Apps applications through a Power Platform custom connector. An [OpenAPI](./openapi.json) definition is included in the repository for creating and configuring the connector.
+
+### Authentication
+
+All `/api` endpoints require an API key in the following request header:
+
+```http
+x-api-key: <api-key>
+```
+
+The health endpoint does not require authentication.
+
+API keys and other credentials must not be committed to version control or included in the OpenAPI definition.
+
+### Endpoints
+
+| Method   | Endpoint                 | Description                                                |
+| -------- | ------------------------ | ---------------------------------------------------------- |
+| `GET`    | `/`                      | Check whether the API is running                           |
+| `GET`    | `/api/ticket`            | Retrieve all tickets and their requested items             |
+| `GET`    | `/api/ticket/:id`        | Retrieve a ticket by requester ID                          |
+| `POST`   | `/api/ticket`            | Create a ticket and its requested items                    |
+| `PATCH`  | `/api/ticket/:id/status` | Update a ticket's status                                   |
+| `DELETE` | `/api/ticket/:id`        | Delete a ticket if its status is `received` or `cancelled` |
+
+Example HTTP requests for development and manual testing are available in `requests.http`.
+
+### Ticket Deletion
+
+Tickets can only be deleted after they have reached one of the following terminal statuses:
+
+- `received`
+- `cancelled`
+
+Tickets with the `requested` or `processed` status cannot be deleted. This restriction protects active purchase requests from accidental deletion.
+
+An attempt to delete an active ticket returns:
+
+```http
+409 Conflict
+```
+
+Example response:
+
+```json
+{
+  "message": "Only received or cancelled tickets can be deleted"
+}
+```
 
 ## Local Development
 
