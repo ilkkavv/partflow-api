@@ -199,8 +199,8 @@ router.delete("/:id", async (req, res, next) => {
         const deleted = await deleteTicket(ticketId);
 
         if (!deleted) {
-            res.status(404).json({
-                message: "Ticket not found or cannot be deleted"
+            res.status(409).json({
+                message: "Only received or cancelled tickets can be deleted"
             });
             return;
         }
