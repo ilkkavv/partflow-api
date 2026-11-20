@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { Pool } from "pg";
+import { Pool, types } from "pg";
 
 const pool = new Pool({
     host: process.env.DB_HOST,
@@ -7,6 +7,15 @@ const pool = new Pool({
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
+    types: {
+        getTypeParser: (oid, format) => {
+            if (oid === types.builtins.DATE && format !== "binary") {
+                return (value: string) => value;
+            }
+
+            return types.getTypeParser(oid, format);
+        },
+    },
     ssl: {
         rejectUnauthorized: false,
     },
