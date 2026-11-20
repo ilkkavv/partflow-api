@@ -134,7 +134,7 @@ The following design decisions were made for the prototype:
 
 - `requester_id` stores the Microsoft Entra user ID of the ticket creator.
 - User profile information is retrieved through Microsoft services and is not duplicated in PostgreSQL.
-- `machine_id` is stored as an optional external identifier instead of referencing a separate machine table.
+- `machine_id` is an optional external identifier in the prototype. In production, each ticket must be associated with a machine or project. Maintaining a machine registry and validating identifiers against it are outside the scope of the prototype, so the database allows NULL when no machine identifier is available. When an identifier is provided, it is stored as text.
 - Requested item information is stored directly in `ticket_item`.
 - `part_id` represents an external or sample part identifier and is not a foreign key.
 - `manufacturer_id` represents an external or sample manufacturer identifier and is not a foreign key.
