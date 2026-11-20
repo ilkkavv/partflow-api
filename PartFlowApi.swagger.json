@@ -211,6 +211,17 @@
           "type": "string",
           "format": "uuid"
         },
+        "machine_id": {
+          "type": "string",
+          "x-nullable": true,
+          "description": "Optional identifier of the machine associated with the ticket."
+        },
+        "needed_by": {
+          "type": "string",
+          "format": "date",
+          "x-nullable": true,
+          "description": "Optional date when the parts are needed, in YYYY-MM-DD format."
+        },
         "request_items": {
           "type": "array",
           "minItems": 1,
