@@ -1,5 +1,5 @@
 @baseUrl = http://localhost:3000
-@ticketId = 3
+@ticketId = 2
 
 ### Get all tickets
 GET {{baseUrl}}/api/ticket
@@ -35,7 +35,8 @@ x-api-key: {{$dotenv API_KEY}}
 Content-Type: application/json
 
 {
-  "status": "processed"
+  "status": "processed",
+  "updater_id": "550e8400-e29b-41d4-a716-446655440099"
 }
 
 ### Invalid status — expected 400
