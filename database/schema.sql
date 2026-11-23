@@ -13,6 +13,7 @@ CREATE TABLE ticket
 (
     id SERIAL PRIMARY KEY,
     requester_id UUID NOT NULL,
+    updater_id UUID,
     machine_id TEXT,
     status TEXT NOT NULL DEFAULT 'requested'
         CHECK (status IN ('requested', 'processed', 'received', 'cancelled')),
