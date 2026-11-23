@@ -26,10 +26,11 @@ export interface TicketItem {
 export interface Ticket {
     id: number;
     requester_id: string;
+    updater_id: string | null;
     machine_id: string | null;
     status: TicketStatus;
     created_at: Date;
     updated_at: Date;
-    needed_by: string | null;
-    items: TicketItem[];
+    needed_by: Date | null;
+    items: RequestItem[];
 }
