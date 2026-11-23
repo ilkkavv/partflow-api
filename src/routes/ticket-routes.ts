@@ -191,7 +191,7 @@ router.patch("/:id/status", async (req, res, next) => {
         return;
     }
 
-    const { status } = req.body ?? {};
+    const { status, updater_id } = req.body ?? {};
 
     const allowedStatuses: readonly TicketStatus[] = [
         "requested",
@@ -210,10 +210,21 @@ router.patch("/:id/status", async (req, res, next) => {
         return;
     }
 
+    if (
+        typeof updater_id !== "string" ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(updater_id)
+    ) {
+        res.status(400).json({
+            message: "Updater ID must be a valid UUID"
+        });
+        return;
+    }
+
     try {
         const ticket = await updateTicketStatus(
             ticketId,
-            status as TicketStatus
+            status as TicketStatus,
+            updater_id
         );
 
         if (!ticket) {
