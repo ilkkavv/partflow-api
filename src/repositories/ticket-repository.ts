@@ -89,7 +89,9 @@ export async function getTicketsByRequesterId(
  */
 export async function createTicket(
     requesterId: string,
-    items: RequestItem[]
+    items: RequestItem[],
+    machineId: string | null = null,
+    neededBy: string | null = null
 ) {
     const client = await pool.connect();
 
@@ -97,10 +99,10 @@ export async function createTicket(
         await client.query("BEGIN");
 
         const ticketResult = await client.query(
-            `INSERT INTO ticket (requester_id)
-             VALUES ($1)
+            `INSERT INTO ticket (requester_id, machine_id, needed_by)
+             VALUES ($1, $2, $3)
              RETURNING *`,
-            [requesterId]
+            [requesterId, machineId, neededBy]
         );
 
         const ticket = ticketResult.rows[0];

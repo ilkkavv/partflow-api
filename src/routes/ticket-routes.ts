@@ -59,14 +59,15 @@ router.get("/:id", async (req, res, next) => {
 
 /**
  * Creates a ticket with its associated request items.
- * Validates the requester UUID, item array, quantities and optional text fields.
  *
  * @body requester_id - UUID of the requester.
- * @body request_items - Non-empty array of requested items.
+ * @body request_items - Non-empty array of requested items with positive integer quantities.
+ * @body machine_id - Optional machine identifier. Accepts a string or null.
+ * @body needed_by - Optional calendar date in YYYY-MM-DD format. Accepts null.
  * @returns HTTP 201 with the created ticket, or HTTP 400 if the input is invalid.
  */
 router.post("/", async (req, res, next) => {
-    const { requester_id, request_items } = req.body ?? {};
+    const { requester_id, request_items, machine_id, needed_by } = req.body ?? {};
 
     const uuidPattern =
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -77,6 +78,27 @@ router.post("/", async (req, res, next) => {
     ) {
         res.status(400).json({
             message: "requester_id must be a valid UUID"
+        });
+        return;
+    }
+
+    if (machine_id != null && typeof machine_id !== "string") {
+        res.status(400).json({
+            message: "machine_id must be a string or null"
+        });
+        return;
+    }
+
+    if (
+        needed_by != null &&
+        (
+            typeof needed_by !== "string" ||
+            !/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(needed_by) ||
+            new Date(needed_by).toJSON()?.slice(0, 10) !== needed_by
+        )
+    ) {
+        res.status(400).json({
+            message: "needed_by must be a valid date in YYYY-MM-DD format or null"
         });
         return;
     }
@@ -131,7 +153,9 @@ router.post("/", async (req, res, next) => {
     try {
         const ticket = await createTicket(
             requester_id,
-            request_items as RequestItem[]
+            request_items as RequestItem[],
+            machine_id ?? null,
+            needed_by ?? null
         );
 
         res.status(201).json(ticket);
