@@ -152,19 +152,22 @@ export async function createTicket(
  *
  * @param ticketId - ID of the ticket to update.
  * @param status - New status for the ticket.
+ * @param updaterId - UUID of the user updating the ticket.
  * @returns The updated ticket, or undefined if no matching ticket exists.
  */
 export async function updateTicketStatus(
     ticketId: number,
-    status: TicketStatus
+    status: TicketStatus,
+    updaterId: string
 ) {
     const result = await pool.query(
         `UPDATE ticket
          SET status = $1,
+             updater_id = $2,
              updated_at = CURRENT_TIMESTAMP
-         WHERE id = $2
+         WHERE id = $3
          RETURNING *`,
-        [status, ticketId]
+        [status, updaterId, ticketId]
     );
 
     return result.rows[0];
