@@ -19,6 +19,7 @@ CREATE TABLE ticket
         CHECK (status IN ('requested', 'processed', 'received', 'cancelled')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    delivery_destination TEXT,
     needed_by DATE
 );
 
