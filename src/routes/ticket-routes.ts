@@ -61,13 +61,22 @@ router.get("/:id", async (req, res, next) => {
  * Creates a ticket with its associated request items.
  *
  * @body requester_id - UUID of the requester.
- * @body request_items - Non-empty array of requested items with positive integer quantities.
- * @body machine_id - Optional machine identifier. Accepts a string or null.
- * @body needed_by - Optional calendar date in YYYY-MM-DD format. Accepts null.
+ * @body request_items - Non-empty array of requested items.
+ * @body delivery_destination - Required delivery destination.
+ * @body needed_by - Required calendar date in YYYY-MM-DD format.
+ * @body machine_id - Optional machine identifier.
+ * @body notes - Optional additional notes.
  * @returns HTTP 201 with the created ticket, or HTTP 400 if the input is invalid.
  */
 router.post("/", async (req, res, next) => {
-    const { requester_id, request_items, machine_id, needed_by } = req.body ?? {};
+    const {
+        requester_id,
+        request_items,
+        machine_id,
+        delivery_destination,
+        needed_by,
+        notes
+    } = req.body ?? {};
 
     const uuidPattern =
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -82,6 +91,27 @@ router.post("/", async (req, res, next) => {
         return;
     }
 
+    if (
+        typeof delivery_destination !== "string" ||
+        delivery_destination.trim().length === 0
+    ) {
+        res.status(400).json({
+            message: "delivery_destination must be a non-empty string"
+        });
+        return;
+    }
+
+    if (
+        typeof needed_by !== "string" ||
+        !/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(needed_by) ||
+        new Date(needed_by).toJSON()?.slice(0, 10) !== needed_by
+    ) {
+        res.status(400).json({
+            message: "needed_by must be a valid date in YYYY-MM-DD format"
+        });
+        return;
+    }
+
     if (machine_id != null && typeof machine_id !== "string") {
         res.status(400).json({
             message: "machine_id must be a string or null"
@@ -89,31 +119,22 @@ router.post("/", async (req, res, next) => {
         return;
     }
 
-    if (
-        needed_by != null &&
-        (
-            typeof needed_by !== "string" ||
-            !/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(needed_by) ||
-            new Date(needed_by).toJSON()?.slice(0, 10) !== needed_by
-        )
-    ) {
+    if (notes != null && typeof notes !== "string") {
         res.status(400).json({
-            message: "needed_by must be a valid date in YYYY-MM-DD format or null"
+            message: "notes must be a string or null"
         });
         return;
     }
 
     if (!Array.isArray(request_items) || request_items.length === 0) {
         res.status(400).json({
-            message: "request_item must contain at least one item"
+            message: "request_items must contain at least one item"
         });
         return;
     }
 
     const optionalTextFields = [
         "part_id",
-        "name",
-        "description",
         "manufacturer_id"
     ] as const;
 
@@ -128,12 +149,25 @@ router.post("/", async (req, res, next) => {
 
         const value = item as Record<string, unknown>;
         const quantity = value.quantity;
+        const leadTimeDays = value.lead_time_days;
 
         return (
+            typeof value.name === "string" &&
+            typeof value.description === "string" &&
             typeof quantity === "number" &&
             Number.isInteger(quantity) &&
             quantity > 0 &&
             quantity <= 2147483647 &&
+            (
+                leadTimeDays === undefined ||
+                leadTimeDays === null ||
+                (
+                    typeof leadTimeDays === "number" &&
+                    Number.isInteger(leadTimeDays) &&
+                    leadTimeDays >= 0 &&
+                    leadTimeDays <= 2147483647
+                )
+            ) &&
             optionalTextFields.every(
                 (field) =>
                     value[field] === undefined ||
@@ -145,7 +179,7 @@ router.post("/", async (req, res, next) => {
     if (!itemsAreValid) {
         res.status(400).json({
             message:
-                "Each item must have a positive integer quantity; optional text fields must be strings"
+                "Each item must have a name, description, positive integer quantity, optional non-negative integer lead_time_days, and valid optional text fields"
         });
         return;
     }
@@ -154,8 +188,10 @@ router.post("/", async (req, res, next) => {
         const ticket = await createTicket(
             requester_id,
             request_items as RequestItem[],
+            delivery_destination,
+            needed_by,
             machine_id ?? null,
-            needed_by ?? null
+            notes ?? null
         );
 
         res.status(201).json(ticket);
