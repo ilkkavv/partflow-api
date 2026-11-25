@@ -18,12 +18,17 @@ Content-Type: application/json
 
 {
   "requester_id": "550e8400-e29b-41d4-a716-446655440000",
+  "machine_id": "MACHINE-001",
+  "delivery_destination": "Warehouse A",
+  "needed_by": "2026-12-15",
+  "notes": "Urgent maintenance request",
   "request_items": [
     {
       "part_id": "PART-001",
       "name": "Laakeri",
       "description": "Kuljettimen vaihtolaakeri",
       "manufacturer_id": "MAN-001",
+      "lead_time_days": 7,
       "quantity": 2
     }
   ]
