@@ -277,7 +277,7 @@ router.patch("/:id/status", async (req, res, next) => {
 });
 
 /**
- * Deletes a ticket if its status is received or cancelled.
+ * Deletes a ticket if its status is received-complete or cancelled.
  *
  * @param req.params.id - ID of the ticket to delete.
  * @returns HTTP 204 if deleted, HTTP 409 if deletion is not allowed
@@ -307,7 +307,7 @@ router.delete("/:id", async (req, res, next) => {
 
         if (!deleted) {
             res.status(409).json({
-                message: "Only received or cancelled tickets can be deleted"
+                message: "Only received-complete or cancelled tickets can be deleted"
             });
             return;
         }
