@@ -29,11 +29,11 @@ Content-Type: application/json
       "description": "Kuljettimen vaihtolaakeri",
       "manufacturer_id": "MAN-001",
       "lead_time_days": 7,
-      "quantity": 2
+      "quantity": 2,
+      "photo": "BASE64_IMAGE_DATA_HERE"
     }
   ]
 }
-
 ### Update ticket status — expected 200
 PATCH {{baseUrl}}/api/ticket/{{ticketId}}/status
 x-api-key: {{$dotenv API_KEY}}
