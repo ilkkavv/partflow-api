@@ -174,7 +174,7 @@ export async function updateTicketStatus(
 }
 
 /**
- * Deletes a ticket only if its status is cancelled or received.
+ * Deletes a ticket only if its status is received-complete or cancelled.
  * Associated ticket items are also deleted through the database foreign key cascade.
  *
  * @param ticketId - ID of the ticket to delete.
@@ -184,7 +184,7 @@ export async function deleteTicket(ticketId: number): Promise<boolean> {
     const result = await pool.query(
         `DELETE FROM ticket
          WHERE id = $1
-         AND status IN ('cancelled', 'received')`,
+         AND status IN ('received-complete', 'cancelled')`,
         [ticketId]
     );
 
