@@ -179,8 +179,8 @@ export async function updateTicketStatus(
     ticketId: number,
     status: TicketStatus,
     updaterId: string
-) {
-    const result = await pool.query(
+): Promise<Ticket | undefined> {
+    const result = await pool.query<Ticket>(
         `UPDATE ticket
          SET status = $1,
              updater_id = $2,
