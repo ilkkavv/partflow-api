@@ -32,6 +32,8 @@ CREATE TABLE ticket_item
     name TEXT,
     description TEXT,
     manufacturer_id TEXT,
+    lead_time_days INTEGER
+        CHECK (lead_time_days >= 0),
     quantity INTEGER NOT NULL
         CHECK (quantity > 0),
     photo BYTEA,
