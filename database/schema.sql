@@ -19,8 +19,8 @@ CREATE TABLE ticket
         CHECK (status IN ('requested', 'processed', 'received-complete', 'received-incomplete', 'cancelled')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    delivery_destination TEXT,
-    needed_by DATE,
+    delivery_destination TEXT NOT NULL,
+    needed_by DATE NOT NULL,
     notes TEXT
 );
 
@@ -29,8 +29,8 @@ CREATE TABLE ticket_item
     id SERIAL PRIMARY KEY,
     ticket_id INTEGER NOT NULL,
     part_id TEXT,
-    name TEXT,
-    description TEXT,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL,
     manufacturer_id TEXT,
     lead_time_days INTEGER
         CHECK (lead_time_days >= 0),
