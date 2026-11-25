@@ -81,34 +81,47 @@ export async function getTicketsByRequesterId(
     return result.rows;
 }
 
+
 /**
  * Creates a ticket and its associated items in a single transaction.
  * Rolls back all changes if any database operation fails.
  *
  * @param requesterId - UUID of the requester.
  * @param items - Items to include in the ticket.
+ * @param deliveryDestination - Where the requested parts should be delivered.
+ * @param neededBy - Required delivery date.
+ * @param machineId - Optional machine identifier.
+ * @param notes - Optional additional notes.
  * @returns The created ticket with its saved items.
  */
 export async function createTicket(
     requesterId: string,
     items: RequestItem[],
+    deliveryDestination: string,
+    neededBy: string,
     machineId: string | null = null,
-    neededBy: string | null = null
-) {
+    notes: string | null = null
+): Promise<Ticket> {
     const client = await pool.connect();
 
     try {
         await client.query("BEGIN");
 
         const ticketResult = await client.query(
-            `INSERT INTO ticket (requester_id, machine_id, needed_by)
-             VALUES ($1, $2, $3)
-             RETURNING *`,
-            [requesterId, machineId, neededBy]
+            `INSERT INTO ticket (
+                requester_id,
+                machine_id,
+                delivery_destination,
+                needed_by,
+                notes
+            )
+            VALUES ($1, $2, $3, $4, $5)
+            RETURNING *`,
+            [requesterId, machineId, deliveryDestination, neededBy, notes]
         );
 
         const ticket = ticketResult.rows[0];
-        const savedItems = [];
+        const savedItems: Ticket["items"] = [];
 
         for (const item of items) {
             const itemResult = await client.query(
@@ -118,28 +131,33 @@ export async function createTicket(
                     name,
                     description,
                     manufacturer_id,
+                    lead_time_days,
                     quantity
-                 )
-                 VALUES ($1, $2, $3, $4, $5, $6)
-                 RETURNING *`,
+                )
+                VALUES ($1, $2, $3, $4, $5, $6, $7)
+                RETURNING *`,
                 [
                     ticket.id,
                     item.part_id ?? null,
-                    item.name ?? null,
-                    item.description ?? null,
+                    item.name,
+                    item.description,
                     item.manufacturer_id ?? null,
+                    item.lead_time_days ?? null,
                     item.quantity
                 ]
             );
 
-            savedItems.push(itemResult.rows[0]);
+            savedItems.push({
+                ...itemResult.rows[0],
+                photo: null
+            });
         }
 
         await client.query("COMMIT");
 
         return {
             ...ticket,
-            request_item: savedItems
+            items: savedItems
         };
     } catch (error) {
         await client.query("ROLLBACK");
