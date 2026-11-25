@@ -24,6 +24,7 @@ export async function getAllTickets(): Promise<Ticket[]> {
                         'name', ticket_item.name,
                         'description', ticket_item.description,
                         'manufacturer_id', ticket_item.manufacturer_id,
+                        'lead_time_days', ticket_item.lead_time_days,
                         'quantity', ticket_item.quantity,
                         'photo', encode(ticket_item.photo, 'base64')
                     )
