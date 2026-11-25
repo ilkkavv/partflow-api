@@ -16,7 +16,7 @@ CREATE TABLE ticket
     updater_id UUID,
     machine_id TEXT,
     status TEXT NOT NULL DEFAULT 'requested'
-        CHECK (status IN ('requested', 'processed', 'received', 'cancelled')),
+        CHECK (status IN ('requested', 'processed', 'received-complete', 'received-incomplete', 'cancelled')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     delivery_destination TEXT,
