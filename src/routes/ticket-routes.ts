@@ -205,6 +205,7 @@ router.post("/", async (req, res, next) => {
  *
  * @param req.params.id - ID of the ticket to update.
  * @body status - New ticket status.
+ * @body updater_id - UUID of the user updating the ticket.
  * @returns HTTP 200 with the updated ticket, HTTP 400 for invalid input,
  * or HTTP 404 if the ticket does not exist.
  */
@@ -232,7 +233,8 @@ router.patch("/:id/status", async (req, res, next) => {
     const allowedStatuses: readonly TicketStatus[] = [
         "requested",
         "processed",
-        "received",
+        "received-complete",
+        "received-incomplete",
         "cancelled"
     ];
 
@@ -241,7 +243,8 @@ router.patch("/:id/status", async (req, res, next) => {
         !allowedStatuses.includes(status as TicketStatus)
     ) {
         res.status(400).json({
-            message: "Status must be requested, processed, received or cancelled!"
+            message:
+                "Status must be requested, processed, received-complete, received-incomplete or cancelled"
         });
         return;
     }
