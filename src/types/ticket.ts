@@ -1,24 +1,27 @@
 export interface RequestItem {
     part_id?: string;
-    name?: string;
-    description?: string;
+    name: string;
+    description: string;
     manufacturer_id?: string;
+    lead_time_days?: number | null;
     quantity: number;
 }
 
 export type TicketStatus =
     | "requested"
     | "processed"
-    | "received"
+    | "received-complete"
+    | "received-incomplete"
     | "cancelled";
 
 export interface TicketItem {
     id: number;
     ticket_id: number;
     part_id: string | null;
-    name: string | null;
-    description: string | null;
+    name: string;
+    description: string;
     manufacturer_id: string | null;
+    lead_time_days: number | null;
     quantity: number;
     photo: Buffer | null;
 }
@@ -31,6 +34,8 @@ export interface Ticket {
     status: TicketStatus;
     created_at: Date;
     updated_at: Date;
-    needed_by: Date | null;
-    items: RequestItem[];
+    delivery_destination: string;
+    needed_by: Date;
+    notes: string | null;
+    items: (Omit<TicketItem, "photo"> & { photo: string | null })[];
 }
