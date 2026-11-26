@@ -122,7 +122,7 @@
       },
       "delete": {
         "summary": "Delete a ticket",
-        "description": "Deletes a ticket and its items. Only received or cancelled tickets can be deleted.",
+        "description": "Deletes a ticket and its items. Only received-complete or cancelled tickets can be deleted.",
         "operationId": "DeleteTicket",
         "parameters": [
           {
@@ -156,7 +156,7 @@
     "/ticket/{id}/status": {
       "patch": {
         "summary": "Update ticket status",
-        "description": "Changes the status of a ticket.",
+        "description": "Changes the status of a ticket and records the Microsoft Entra ID of the user making the update.",
         "operationId": "UpdateTicketStatus",
         "parameters": [
           {
@@ -180,11 +180,11 @@
           "200": {
             "description": "Status updated successfully.",
             "schema": {
-              "$ref": "#/definitions/Ticket"
+              "$ref": "#/definitions/UpdatedTicket"
             }
           },
           "400": {
-            "description": "Invalid ticket ID or status."
+            "description": "Invalid ticket ID, status, or updater ID."
           },
           "401": {
             "description": "Invalid or missing API key."
@@ -204,6 +204,8 @@
       "type": "object",
       "required": [
         "requester_id",
+        "delivery_destination",
+        "needed_by",
         "request_items"
       ],
       "properties": {
@@ -219,8 +221,17 @@
         "needed_by": {
           "type": "string",
           "format": "date",
+          "description": "Required date when the parts are needed, in YYYY-MM-DD format."
+        },
+        "delivery_destination": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Required destination where the requested parts should be delivered."
+        },
+        "notes": {
+          "type": "string",
           "x-nullable": true,
-          "description": "Optional date when the parts are needed, in YYYY-MM-DD format."
+          "description": "Optional additional notes for the ticket."
         },
         "request_items": {
           "type": "array",
@@ -234,6 +245,8 @@
     "CreateTicketItem": {
       "type": "object",
       "required": [
+        "name",
+        "description",
         "quantity"
       ],
       "properties": {
@@ -249,17 +262,30 @@
         "manufacturer_id": {
           "type": "string"
         },
+        "lead_time_days": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 0,
+          "x-nullable": true
+        },
         "quantity": {
           "type": "integer",
           "format": "int32",
           "minimum": 1
+        },
+        "photo": {
+          "type": "string",
+          "format": "byte",
+          "x-nullable": true,
+          "description": "Optional Base64-encoded image data."
         }
       }
     },
     "UpdateStatusRequest": {
       "type": "object",
       "required": [
-        "status"
+        "status",
+        "updater_id"
       ],
       "properties": {
         "status": {
@@ -267,14 +293,30 @@
           "enum": [
             "requested",
             "processed",
-            "received",
+            "received-complete",
+            "received-incomplete",
             "cancelled"
           ]
+        },
+        "updater_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Microsoft Entra ID of the user updating the ticket."
         }
       }
     },
     "Ticket": {
       "type": "object",
+      "required": [
+        "id",
+        "requester_id",
+        "status",
+        "created_at",
+        "updated_at",
+        "delivery_destination",
+        "needed_by",
+        "items"
+      ],
       "properties": {
         "id": {
           "type": "integer",
@@ -283,6 +325,11 @@
         "requester_id": {
           "type": "string",
           "format": "uuid"
+        },
+        "updater_id": {
+          "type": "string",
+          "format": "uuid",
+          "x-nullable": true
         },
         "machine_id": {
           "type": "string",
@@ -293,7 +340,8 @@
           "enum": [
             "requested",
             "processed",
-            "received",
+            "received-complete",
+            "received-incomplete",
             "cancelled"
           ]
         },
@@ -307,7 +355,13 @@
         },
         "needed_by": {
           "type": "string",
-          "format": "date",
+          "format": "date"
+        },
+        "delivery_destination": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string",
           "x-nullable": true
         },
         "items": {
@@ -320,6 +374,16 @@
     },
     "CreatedTicket": {
       "type": "object",
+      "required": [
+        "id",
+        "requester_id",
+        "status",
+        "created_at",
+        "updated_at",
+        "delivery_destination",
+        "needed_by",
+        "items"
+      ],
       "properties": {
         "id": {
           "type": "integer",
@@ -328,6 +392,11 @@
         "requester_id": {
           "type": "string",
           "format": "uuid"
+        },
+        "updater_id": {
+          "type": "string",
+          "format": "uuid",
+          "x-nullable": true
         },
         "machine_id": {
           "type": "string",
@@ -338,7 +407,8 @@
           "enum": [
             "requested",
             "processed",
-            "received",
+            "received-complete",
+            "received-incomplete",
             "cancelled"
           ]
         },
@@ -352,10 +422,16 @@
         },
         "needed_by": {
           "type": "string",
-          "format": "date",
+          "format": "date"
+        },
+        "delivery_destination": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string",
           "x-nullable": true
         },
-        "request_item": {
+        "items": {
           "type": "array",
           "items": {
             "$ref": "#/definitions/TicketItem"
@@ -363,8 +439,75 @@
         }
       }
     },
+    "UpdatedTicket": {
+      "type": "object",
+      "required": [
+        "id",
+        "requester_id",
+        "status",
+        "created_at",
+        "updated_at",
+        "delivery_destination",
+        "needed_by"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "requester_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "updater_id": {
+          "type": "string",
+          "format": "uuid",
+          "x-nullable": true
+        },
+        "machine_id": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "requested",
+            "processed",
+            "received-complete",
+            "received-incomplete",
+            "cancelled"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "delivery_destination": {
+          "type": "string"
+        },
+        "needed_by": {
+          "type": "string",
+          "format": "date"
+        },
+        "notes": {
+          "type": "string",
+          "x-nullable": true
+        }
+      }
+    },
     "TicketItem": {
       "type": "object",
+      "required": [
+        "id",
+        "ticket_id",
+        "name",
+        "description",
+        "quantity"
+      ],
       "properties": {
         "id": {
           "type": "integer",
@@ -379,15 +522,19 @@
           "x-nullable": true
         },
         "name": {
-          "type": "string",
-          "x-nullable": true
+          "type": "string"
         },
         "description": {
-          "type": "string",
-          "x-nullable": true
+          "type": "string"
         },
         "manufacturer_id": {
           "type": "string",
+          "x-nullable": true
+        },
+        "lead_time_days": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 0,
           "x-nullable": true
         },
         "quantity": {
