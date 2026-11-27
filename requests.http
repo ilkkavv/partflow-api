@@ -1,5 +1,5 @@
 @baseUrl = http://localhost:3000
-@ticketId = 2
+@ticketId = 9
 
 ### Get all tickets
 GET {{baseUrl}}/api/ticket
@@ -40,8 +40,19 @@ x-api-key: {{$dotenv API_KEY}}
 Content-Type: application/json
 
 {
-  "status": "processed",
-  "updater_id": "550e8400-e29b-41d4-a716-446655440099"
+    "status": "received-incomplete",
+    "updater_id": "550e8400-e29b-41d4-a716-446655440000",
+    "notes": "Two parts were missing from the delivery."
+}
+
+### Update ticket status — expected 200
+PATCH {{baseUrl}}/api/ticket/{{ticketId}}/status
+x-api-key: {{$dotenv API_KEY}}
+Content-Type: application/json
+
+{
+    "status": "processed",
+    "updater_id": "550e8400-e29b-41d4-a716-446655440000"
 }
 
 ### Invalid status — expected 400
