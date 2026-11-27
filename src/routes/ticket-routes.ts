@@ -228,7 +228,7 @@ router.patch("/:id/status", async (req, res, next) => {
         return;
     }
 
-    const { status, updater_id } = req.body ?? {};
+    const { status, updater_id, notes } = req.body ?? {};
 
     const allowedStatuses: readonly TicketStatus[] = [
         "requested",
@@ -259,11 +259,29 @@ router.patch("/:id/status", async (req, res, next) => {
         return;
     }
 
+    if (notes !== undefined && typeof notes !== "string") {
+        res.status(400).json({
+            message: "Notes must be a string"
+        });
+        return;
+    }
+
+    if (
+        status === "received-incomplete" &&
+        (typeof notes !== "string" || notes.trim() === "")
+    ) {
+        res.status(400).json({
+            message: "Notes are required when status is received-incomplete"
+        });
+        return;
+    }
+
     try {
         const ticket = await updateTicketStatus(
             ticketId,
             status as TicketStatus,
-            updater_id
+            updater_id,
+            typeof notes === "string" ? notes.trim() : undefined
         );
 
         if (!ticket) {
