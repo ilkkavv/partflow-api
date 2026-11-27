@@ -21,7 +21,13 @@ CREATE TABLE ticket
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     delivery_destination TEXT NOT NULL,
     needed_by DATE NOT NULL,
-    notes TEXT
+    notes TEXT,
+
+    CONSTRAINT ticket_incomplete_notes_check
+        CHECK (
+            status <> 'received-incomplete'
+            OR (notes IS NOT NULL AND TRIM(notes) <> '')
+        )
 );
 
 CREATE TABLE ticket_item
