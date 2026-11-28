@@ -156,7 +156,7 @@
     "/ticket/{id}/status": {
       "patch": {
         "summary": "Update ticket status",
-        "description": "Changes the status of a ticket and records the Microsoft Entra ID of the user making the update.",
+        "description": "Changes the status of a ticket and records the Microsoft Entra ID of the user making the update. A non-empty notes value is required when the new status is received-incomplete. Notes are cleared for all other statuses.",
         "operationId": "UpdateTicketStatus",
         "parameters": [
           {
@@ -184,7 +184,7 @@
             }
           },
           "400": {
-            "description": "Invalid ticket ID, status, or updater ID."
+            "description": "Invalid ticket ID, status, updater ID, or notes. Notes are required when status is received-incomplete."
           },
           "401": {
             "description": "Invalid or missing API key."
@@ -302,6 +302,10 @@
           "type": "string",
           "format": "uuid",
           "description": "Microsoft Entra ID of the user updating the ticket."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional status update notes. A non-empty value is required when status is received-incomplete; notes are cleared for all other statuses."
         }
       }
     },
