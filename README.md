@@ -228,7 +228,7 @@ This section explains how to set up and run the PartFlow backend locally using N
 Make sure the following tools are installed:
 
 - Git
-- Node.js 24 LTS
+- Node.js 26 LTS
 - npm (included with Node.js)
 - PostgreSQL
 - Docker or Docker Desktop (optional, for containerized execution)
