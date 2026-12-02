@@ -5,10 +5,11 @@
 -- -----------------------------------------------------------------------------
 
 INSERT INTO ticket
-    (requester_id, machine_id, status, delivery_destination, needed_by)
+    (requester_id, updater_id, machine_id, status, delivery_destination, needed_by)
 VALUES
     (
         '550e8400-e29b-41d4-a716-446655440001',
+        NULL,
         'MACHINE-001',
         'requested',
         'Warehouse A',
@@ -16,6 +17,7 @@ VALUES
     ),
     (
         '550e8400-e29b-41d4-a716-446655440002',
+        '550e8400-e29b-41d4-a716-446655440000',
         'MACHINE-002',
         'processed',
         'Workshop B',
