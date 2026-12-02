@@ -1,4 +1,6 @@
-# ⚙️ PartFlow Backend
+# ⚙️ PartFlow API
+
+![PartFlow API logo](./docs/assets/logo.png)
 
 ![Version](https://img.shields.io/badge/version-0.0.1-orange)
 
@@ -14,7 +16,7 @@ This repository contains the containerized backend and database schema for PartF
 
 ## Table of Contents
 
-- [⚙️ PartFlow Backend](#️-partflow-backend)
+- [⚙️ PartFlow API](#️-partflow-api)
   - [Table of Contents](#table-of-contents)
   - [PartFlow Project](#partflow-project)
     - [Why a Custom Backend?](#why-a-custom-backend)
@@ -76,6 +78,8 @@ This backend is responsible for:
 - Storing tickets and their requested spare-part items in PostgreSQL
 - Managing ticket statuses throughout the purchase request process
 - Associating each ticket with its creator through the `requester_id` field
+- Recording the user responsible for each status update through the `updater_id` field
+- Validating delivery details for complete, partial, and incomplete deliveries
 - Enabling the requester application to identify and display tickets created by the current user
 - Enabling the buyer application to view and process all submitted tickets
 - Providing a shared integration point for the PartFlow Power Apps applications
@@ -109,12 +113,14 @@ The cloud deployment is intended for demonstration and course project use.
 
 ## Features
 
-- REST API for creating and retrieving purchase request tickets
+- REST API for creating, retrieving, updating, and deleting purchase request tickets
 - Support for multiple requested spare-part items within a ticket
-- Ticket status management using the `requested`, `processed`, `received`, and `cancelled` states
+- Ticket status management using the `requested`, `processed`, `received-complete`, `received-partial`, `received-incomplete`, and `cancelled` states
 - Association of tickets with their creators through Microsoft Entra user IDs
+- Recording the Microsoft Entra user ID responsible for each status update
+- Separate notes for partial deliveries and deliveries containing incorrect, damaged, or otherwise deficient items
 - Support for separate requester and buyer Power Apps workflows
-- Status-based deletion protection that allows only `received` and `cancelled` tickets to be deleted
+- Status-based deletion protection that allows only `received-complete` and `cancelled` tickets to be deleted
 - PostgreSQL persistence
 - API key authentication using the `x-api-key` request header
 - Integration with Microsoft Power Apps through a Power Platform custom connector
@@ -124,7 +130,7 @@ The cloud deployment is intended for demonstration and course project use.
 
 The backend provides a REST API for managing purchase request tickets and their requested items.
 
-The API is primarily consumed by the PartFlow Power Apps applications through a Power Platform custom connector. An [OpenAPI](./openapi.json) definition is included in the repository for creating and configuring the connector.
+The API is primarily consumed by the PartFlow Power Apps applications through a Power Platform custom connector. A [Swagger 2.0 API definition](./PartFlowApi.swagger.json) is included in the repository for creating and configuring the connector.
 
 ### Authentication
 
@@ -140,25 +146,25 @@ API keys and other credentials must not be committed to version control or inclu
 
 ### Endpoints
 
-| Method   | Endpoint                 | Description                                                |
-| -------- | ------------------------ | ---------------------------------------------------------- |
-| `GET`    | `/`                      | Check whether the API is running                           |
-| `GET`    | `/api/ticket`            | Retrieve all tickets and their requested items             |
-| `GET`    | `/api/ticket/:id`        | Retrieve all tickets associated with a requester ID        |
-| `POST`   | `/api/ticket`            | Create a ticket and its requested items                    |
-| `PATCH`  | `/api/ticket/:id/status` | Update a ticket's status                                   |
-| `DELETE` | `/api/ticket/:id`        | Delete a ticket if its status is `received` or `cancelled` |
+| Method   | Endpoint                   | Description                                                            |
+| -------- | -------------------------- | ---------------------------------------------------------------------- |
+| `GET`    | `/`                        | Check whether the API is running                                       |
+| `GET`    | `/api/ticket`              | Retrieve all tickets and their requested items                         |
+| `GET`    | `/api/ticket/:requesterId` | Retrieve all tickets associated with a requester UUID                  |
+| `POST`   | `/api/ticket`              | Create a ticket and its requested items                                |
+| `PATCH`  | `/api/ticket/:id/status`   | Update a ticket's status, updater, and status-dependent delivery notes |
+| `DELETE` | `/api/ticket/:id`          | Delete a ticket if its status is `received-complete` or `cancelled`    |
 
 Example HTTP requests for development and manual testing are available in `requests.http`.
 
 ### Ticket Deletion
 
-Tickets can only be deleted after they have reached one of the following terminal statuses:
+Tickets can only be deleted when they have one of the following statuses:
 
-- `received`
+- `received-complete`
 - `cancelled`
 
-Tickets with the `requested` or `processed` status cannot be deleted. This restriction protects active purchase requests from accidental deletion.
+Tickets with the `requested`, `processed`, `received-partial`, or `received-incomplete` status cannot be deleted. This restriction protects active purchase requests and unresolved deliveries from accidental deletion.
 
 An attempt to delete an active ticket returns:
 
@@ -170,7 +176,7 @@ Example response:
 
 ```json
 {
-  "message": "Only received or cancelled tickets can be deleted"
+  "message": "Only received-complete or cancelled tickets can be deleted"
 }
 ```
 
@@ -179,11 +185,15 @@ Example response:
 The PostgreSQL database stores purchase request tickets and their requested spare-part items.
 
 - Each ticket is associated with its creator through the `requester_id` field.
+- The `updater_id` field identifies the user responsible for the latest status update.
 - A ticket can contain one or more requested items.
 - Each requested item belongs to a single ticket.
 - Ticket status represents the current stage of the purchase request process.
+- Every ticket has a delivery destination and a needed-by date.
+- Delivery issue notes are stored for incomplete deliveries, while partial delivery notes describe which requested items have been delivered.
+- `lead_time_days` is available for potential future use but is not currently used by the PartFlow Power Apps applications.
 
-For table definitions, relationships, constraints, and database setup instructions, see the [database documentation](./database/DATABASE.md).
+For table definitions, relationships, constraints, and database setup instructions, see the [database documentation](./database/README.md).
 
 ## Business Rules
 
@@ -191,10 +201,16 @@ Ticket statuses represent the current stage of a purchase request:
 
 - `requested` – The ticket has been submitted and is waiting to be processed.
 - `processed` – The ticket is being handled by a buyer.
-- `received` – The requested items have been received.
+- `received-complete` – All items requested on the ticket have been received.
+- `received-partial` – Some, but not all, items requested on the ticket have been received.
+- `received-incomplete` – The delivery has been received, but it contains an issue such as an incorrect or damaged item.
 - `cancelled` – The purchase request has been cancelled.
 
-Only tickets with the `received` or `cancelled` status can be deleted. Tickets that are still active in the purchasing process are protected from deletion.
+Every status update requires a valid Microsoft Entra user ID in `updater_id`. Updating a ticket also updates its `updated_at` timestamp.
+
+The `received-partial` status requires non-empty `partial_delivery_notes`. The `received-incomplete` status requires non-empty `delivery_issue_notes`. When a ticket is changed to another status, notes that do not apply to the new status are cleared.
+
+Only tickets with the `received-complete` or `cancelled` status can be deleted. Tickets that are still active or have unresolved deliveries are protected from deletion.
 
 The requester and buyer applications use the same backend but provide different workflows:
 
@@ -255,7 +271,7 @@ This will create the database schema.
 > [!WARNING]
 > The schema initialization script drops the existing ticket tables and all data stored in them. Run it only when initializing or resetting a development database.
 
-**Note:** For more information about the project database, see the [Database Documentation](./database/DATABASE.md).
+**Note:** For more information about the project database, see the [Database Documentation](./database/README.md).
 
 ### Environment Variables
 
@@ -450,28 +466,31 @@ For branch naming conventions, contribution rules, and Git workflow instructions
 ```text
 partflow-backend/
 ├── src/
-│   ├── db/             - Database connection and connection pool configuration.
-│   ├── middleware/     - Authentication and other Express middleware.
-│   ├── repositories/   - Database operations and SQL queries.
-│   ├── routes/         - REST API endpoints and HTTP request handling.
+│   ├── db/                   - Database connection and connection pool configuration.
+│   ├── middleware/           - Authentication and other Express middleware.
+│   ├── repositories/         - Database operations and SQL queries.
+│   ├── routes/               - REST API endpoints and HTTP request handling.
+│   ├── types/                - Shared TypeScript types for tickets and request items.
 │   │
-│   ├── app.ts          - Express application configuration and route registration.
-│   └── index.ts        - Application entry point and HTTP server startup.
+│   ├── app.ts                - Express application configuration and route registration.
+│   └── index.ts              - Application entry point and HTTP server startup.
 │
 ├── database/
-│   ├── README.md          - Database design and setup documentation.
-│   ├── NORMALIZATION.md   - Database normalization analysis.
-│   ├── schema.sql         - Authoritative PostgreSQL schema definition.
-│   ├── seed.sql           - Optional development seed data.
-│   └── diagram.png        - Diagram of the implemented database schema.
+│   ├── README.md             - Database design and setup documentation.
+│   ├── NORMALIZATION.md      - Database normalization analysis.
+│   ├── schema.sql            - Authoritative PostgreSQL schema definition.
+│   ├── seed.sql              - Optional development seed data.
+│   └── diagram.png           - Diagram of the implemented database schema.
 ├── docs/
-│   └── GUIDELINES.md    - Shared development guidelines
-├── .env.example         - Environment variable template
-├── requests.http        - Example requests for manual API testing
-├── Dockerfile
-├── PartFlowApi.swagger.json
-├── package.json
-└── tsconfig.json
+│   ├── assets/
+│   │   └── logo.png          - PartFlow API logo used in this README.
+│   └── GUIDELINES.md         - Shared development guidelines.
+├── .env.example              - Environment variable template.
+├── requests.http             - Example requests for manual API testing.
+├── Dockerfile                - Instructions for building the backend Docker image.
+├── PartFlowApi.swagger.json  - Swagger 2.0 API definition used by the Power Platform custom connector.
+├── package.json              - Project metadata, dependencies, and npm scripts.
+└── tsconfig.json             - TypeScript compiler configuration.
 ```
 
 ## AI Usage
