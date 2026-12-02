@@ -1,8 +1,8 @@
-# PartFlow Database
+# 🐘 PartFlow Database
 
 ## Table of Contents
 
-- [PartFlow Database](#partflow-database)
+- [🐘 PartFlow Database](#-partflow-database)
   - [Table of Contents](#table-of-contents)
   - [Overview](#overview)
   - [Project and Integration Context](#project-and-integration-context)
