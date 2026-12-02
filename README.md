@@ -150,7 +150,7 @@ API keys and other credentials must not be committed to version control or inclu
 | -------- | -------------------------- | ---------------------------------------------------------------------- |
 | `GET`    | `/`                        | Check whether the API is running                                       |
 | `GET`    | `/api/ticket`              | Retrieve all tickets and their requested items                         |
-| `GET`    | `/api/ticket/:requesterId` | Retrieve all tickets associated with a requester UUID                  |
+| `GET`    | `/api/ticket/:id`          | Retrieve all tickets associated with a requester UUID                  |
 | `POST`   | `/api/ticket`              | Create a ticket and its requested items                                |
 | `PATCH`  | `/api/ticket/:id/status`   | Update a ticket's status, updater, and status-dependent delivery notes |
 | `DELETE` | `/api/ticket/:id`          | Delete a ticket if its status is `received-complete` or `cancelled`    |
