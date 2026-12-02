@@ -91,7 +91,6 @@ export async function getTicketsByRequesterId(
  * @param deliveryDestination - Where the requested parts should be delivered.
  * @param neededBy - Required delivery date.
  * @param machineId - Optional machine identifier.
- * @param notes - Optional additional notes.
  * @returns The created ticket with its saved items.
  */
 export async function createTicket(
@@ -99,8 +98,7 @@ export async function createTicket(
     items: RequestItem[],
     deliveryDestination: string,
     neededBy: string,
-    machineId: string | null = null,
-    notes: string | null = null
+    machineId: string | null = null
 ): Promise<Ticket> {
     const client = await pool.connect();
 
@@ -112,12 +110,11 @@ export async function createTicket(
                 requester_id,
                 machine_id,
                 delivery_destination,
-                needed_by,
-                notes
+                needed_by
             )
-            VALUES ($1, $2, $3, $4, $5)
+            VALUES ($1, $2, $3, $4)
             RETURNING *`,
-            [requesterId, machineId, deliveryDestination, neededBy, notes]
+            [requesterId, machineId, deliveryDestination, neededBy]
         );
 
         const ticket = ticketResult.rows[0];
