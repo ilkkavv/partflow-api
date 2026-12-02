@@ -380,6 +380,7 @@ If PostgreSQL remains part of the production architecture, the following improve
 - Update `updated_at` automatically with a database trigger.
 - Consider making `lead_time_days` required so that the earliest estimated delivery date can be calculated for requested items.
 - Introduce a ticket update history or audit log that records the ticket status, `updater_id`, `updated_at`, `delivery_issue_notes`, and `partial_delivery_notes` for each update. This would preserve previous values and allow ticket changes to be reviewed later.
+- Add a status to each `ticket_item` so that ordering and delivery progress can be tracked separately for every requested item. This would allow partial, complete, incorrect, or damaged deliveries to be associated with the affected items instead of being described only in ticket-level notes. The overall ticket status could then be derived from or synchronized with its item statuses.
 - Replace hard deletion with archival or soft deletion.
 - Add database-level protection for terminal ticket deletion rules where appropriate.
 - Store image files in object storage and keep only their references in PostgreSQL.
