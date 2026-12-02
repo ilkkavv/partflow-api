@@ -25,13 +25,22 @@ CREATE TABLE ticket
     partial_delivery_notes TEXT,
 
     CONSTRAINT ticket_delivery_issue_notes_check
-    CHECK (
-        status <> 'received-incomplete'
-        OR (
-            delivery_issue_notes IS NOT NULL
-            AND TRIM(delivery_issue_notes) <> ''
+        CHECK (
+            status <> 'received-incomplete'
+            OR (
+                delivery_issue_notes IS NOT NULL
+                AND TRIM(delivery_issue_notes) <> ''
+            )
+        ),
+
+    CONSTRAINT ticket_partial_delivery_notes_check
+        CHECK (
+            status <> 'received-partial'
+            OR (
+                partial_delivery_notes IS NOT NULL
+                AND TRIM(partial_delivery_notes) <> ''
+            )
         )
-    )
 );
 
 CREATE TABLE ticket_item
