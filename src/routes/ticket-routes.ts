@@ -65,7 +65,6 @@ router.get("/:id", async (req, res, next) => {
  * @body delivery_destination - Required delivery destination.
  * @body needed_by - Required calendar date in YYYY-MM-DD format.
  * @body machine_id - Optional machine identifier.
- * @body notes - Optional additional notes.
  * @returns HTTP 201 with the created ticket, or HTTP 400 if the input is invalid.
  */
 router.post("/", async (req, res, next) => {
@@ -74,8 +73,7 @@ router.post("/", async (req, res, next) => {
         request_items,
         machine_id,
         delivery_destination,
-        needed_by,
-        notes
+        needed_by
     } = req.body ?? {};
 
     const uuidPattern =
@@ -115,13 +113,6 @@ router.post("/", async (req, res, next) => {
     if (machine_id != null && typeof machine_id !== "string") {
         res.status(400).json({
             message: "machine_id must be a string or null"
-        });
-        return;
-    }
-
-    if (notes != null && typeof notes !== "string") {
-        res.status(400).json({
-            message: "notes must be a string or null"
         });
         return;
     }
@@ -190,8 +181,7 @@ router.post("/", async (req, res, next) => {
             request_items as RequestItem[],
             delivery_destination,
             needed_by,
-            machine_id ?? null,
-            notes ?? null
+            machine_id ?? null
         );
 
         res.status(201).json(ticket);
