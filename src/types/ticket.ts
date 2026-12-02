@@ -12,6 +12,7 @@ export type TicketStatus =
     | "requested"
     | "processed"
     | "received-complete"
+    | "received-partial"
     | "received-incomplete"
     | "cancelled";
 
@@ -37,6 +38,7 @@ export interface Ticket {
     updated_at: Date;
     delivery_destination: string;
     needed_by: Date;
-    notes: string | null;
+    delivery_issue_notes: string | null;
+    partial_delivery_notes: string | null;
     items: (Omit<TicketItem, "photo"> & { photo: string | null })[];
 }
