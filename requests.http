@@ -1,5 +1,5 @@
 @baseUrl = http://localhost:3000
-@ticketId = 9
+@ticketId = 3
 
 ### Get all tickets
 GET {{baseUrl}}/api/ticket
@@ -21,7 +21,6 @@ Content-Type: application/json
   "machine_id": "MACHINE-001",
   "delivery_destination": "Warehouse A",
   "needed_by": "2026-12-15",
-  "notes": "Urgent maintenance request",
   "request_items": [
     {
       "part_id": "PART-001",
@@ -40,9 +39,9 @@ x-api-key: {{$dotenv API_KEY}}
 Content-Type: application/json
 
 {
-    "status": "received-incomplete",
+    "status": "received-partial",
     "updater_id": "550e8400-e29b-41d4-a716-446655440000",
-    "notes": "Two parts were missing from the delivery."
+    "partial_delivery_notes": "Jeesus"
 }
 
 ### Update ticket status — expected 200
