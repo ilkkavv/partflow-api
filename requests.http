@@ -1,79 +1,161 @@
 @baseUrl = http://localhost:3000
-@ticketId = 3
+@requesterId = 550e8400-e29b-41d4-a716-446655440001
+@updaterId = 550e8400-e29b-41d4-a716-446655440000
 
-### Get all tickets
+### Check API health — expected 200
+GET {{baseUrl}}/
+Accept: text/plain
+
+### Get all tickets — expected 200
 GET {{baseUrl}}/api/ticket
 x-api-key: {{$dotenv API_KEY}}
 Accept: application/json
 
-### Get ticked by ID
-GET {{baseUrl}}/api/ticket/550e8400-e29b-41d4-a716-446655440001
+### Get tickets by requester ID — expected 200
+GET {{baseUrl}}/api/ticket/{{requesterId}}
 x-api-key: {{$dotenv API_KEY}}
 Accept: application/json
 
-### Create ticket
+### Get tickets with an invalid requester ID — expected 400
+GET {{baseUrl}}/api/ticket/invalid-uuid
+x-api-key: {{$dotenv API_KEY}}
+Accept: application/json
+
+### Create a ticket — expected 201
+# @name createTicket
 POST {{baseUrl}}/api/ticket
 x-api-key: {{$dotenv API_KEY}}
 Content-Type: application/json
+Accept: application/json
 
 {
-  "requester_id": "550e8400-e29b-41d4-a716-446655440000",
+  "requester_id": "{{requesterId}}",
   "machine_id": "MACHINE-001",
   "delivery_destination": "Warehouse A",
   "needed_by": "2026-12-15",
   "request_items": [
     {
       "part_id": "PART-001",
-      "name": "Laakeri",
-      "description": "Kuljettimen vaihtolaakeri",
+      "name": "Conveyor bearing",
+      "description": "Replacement bearing for the conveyor",
       "manufacturer_id": "MAN-001",
       "lead_time_days": 7,
-      "quantity": 2,
-      "photo": "BASE64_IMAGE_DATA_HERE"
+      "quantity": 2
     }
   ]
 }
-### Update ticket status — expected 200
-PATCH {{baseUrl}}/api/ticket/{{ticketId}}/status
+
+### Update the created ticket to processed — expected 200
+PATCH {{baseUrl}}/api/ticket/{{createTicket.response.body.$.id}}/status
 x-api-key: {{$dotenv API_KEY}}
 Content-Type: application/json
+Accept: application/json
 
 {
-    "status": "received-partial",
-    "updater_id": "550e8400-e29b-41d4-a716-446655440000",
-    "partial_delivery_notes": "Jeesus"
+  "status": "processed",
+  "updater_id": "{{updaterId}}"
 }
 
-### Update ticket status — expected 200
-PATCH {{baseUrl}}/api/ticket/{{ticketId}}/status
+### Update with an invalid status — expected 400
+PATCH {{baseUrl}}/api/ticket/{{createTicket.response.body.$.id}}/status
 x-api-key: {{$dotenv API_KEY}}
 Content-Type: application/json
+Accept: application/json
 
 {
-    "status": "processed",
-    "updater_id": "550e8400-e29b-41d4-a716-446655440000"
+  "status": "invalid",
+  "updater_id": "{{updaterId}}"
 }
 
-### Invalid status — expected 400
-PATCH {{baseUrl}}/api/ticket/{{ticketId}}/status
+### Update with an invalid updater ID — expected 400
+PATCH {{baseUrl}}/api/ticket/{{createTicket.response.body.$.id}}/status
 x-api-key: {{$dotenv API_KEY}}
 Content-Type: application/json
+Accept: application/json
 
 {
-  "status": "invalid"
+  "status": "processed",
+  "updater_id": "invalid-uuid"
 }
 
-### Delete ticket and its items — expected 204
-DELETE {{baseUrl}}/api/ticket/{{ticketId}}
+### Update to received-partial without notes — expected 400
+PATCH {{baseUrl}}/api/ticket/{{createTicket.response.body.$.id}}/status
+x-api-key: {{$dotenv API_KEY}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "status": "received-partial",
+  "updater_id": "{{updaterId}}"
+}
+
+### Update to received-partial — expected 200
+PATCH {{baseUrl}}/api/ticket/{{createTicket.response.body.$.id}}/status
+x-api-key: {{$dotenv API_KEY}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "status": "received-partial",
+  "updater_id": "{{updaterId}}",
+  "partial_delivery_notes": "The bearings were delivered, but the remaining requested items are still pending."
+}
+
+### Delete a ticket whose status does not allow deletion — expected 409
+DELETE {{baseUrl}}/api/ticket/{{createTicket.response.body.$.id}}
 x-api-key: {{$dotenv API_KEY}}
 
-### Invalid ticket id — expected 400
+### Update to received-incomplete without notes — expected 400
+PATCH {{baseUrl}}/api/ticket/{{createTicket.response.body.$.id}}/status
+x-api-key: {{$dotenv API_KEY}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "status": "received-incomplete",
+  "updater_id": "{{updaterId}}"
+}
+
+### Update to received-incomplete — expected 200
+PATCH {{baseUrl}}/api/ticket/{{createTicket.response.body.$.id}}/status
+x-api-key: {{$dotenv API_KEY}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "status": "received-incomplete",
+  "updater_id": "{{updaterId}}",
+  "delivery_issue_notes": "One of the delivered bearings is damaged."
+}
+
+### Update to received-complete — expected 200
+PATCH {{baseUrl}}/api/ticket/{{createTicket.response.body.$.id}}/status
+x-api-key: {{$dotenv API_KEY}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "status": "received-complete",
+  "updater_id": "{{updaterId}}"
+}
+
+### Delete the ticket and its items — expected 204
+DELETE {{baseUrl}}/api/ticket/{{createTicket.response.body.$.id}}
+x-api-key: {{$dotenv API_KEY}}
+
+### Delete a ticket that does not exist — expected 409
+DELETE {{baseUrl}}/api/ticket/{{createTicket.response.body.$.id}}
+x-api-key: {{$dotenv API_KEY}}
+
+### Delete with an invalid ticket ID — expected 400
 DELETE {{baseUrl}}/api/ticket/abc
 x-api-key: {{$dotenv API_KEY}}
 
-### Missing API key — expected 401
+### Request without an API key — expected 401
 GET {{baseUrl}}/api/ticket
+Accept: application/json
 
-### Invalid API key — expected 401
+### Request with an invalid API key — expected 401
 GET {{baseUrl}}/api/ticket
 x-api-key: invalid-key
+Accept: application/json
