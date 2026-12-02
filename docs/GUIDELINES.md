@@ -1,6 +1,6 @@
 # Development Guidelines
 
-This document defines the shared development practices for the **PartFlow** project. All contributors should follow these guidelines to keep the codebase consistent, maintainable, and easy to collaborate on.
+This document defines the shared development practices for the **PartFlow backend repository**. All contributors should follow these guidelines to keep the codebase consistent, maintainable, and easy to collaborate on.
 
 These guidelines will be reviewed and updated throughout the project as development progresses and the team's needs evolve.
 
@@ -9,7 +9,7 @@ These guidelines will be reviewed and updated throughout the project as developm
 >
 > If you are unsure about anything, whether it's creating a new branch, using Git commands, following the development guidelines, or any other part of the development process, don't hesitate to reach out to other team members for advice or assistance.
 >
->Questions are always welcome, and everyone is encouraged to ask for help whenever needed.
+> Questions are always welcome, and everyone is encouraged to ask for help whenever needed.
 
 ## Table of Contents
 
@@ -22,7 +22,6 @@ These guidelines will be reviewed and updated throughout the project as developm
   - [Code Style and Conventions](#code-style-and-conventions)
     - [General Guidelines](#general-guidelines)
     - [Naming Conventions](#naming-conventions)
-    - [React Guidelines](#react-guidelines)
     - [Comments and Documentation](#comments-and-documentation)
 
 ## Git Workflow
@@ -58,12 +57,12 @@ Use lowercase letters and hyphens to separate words. Keep branch names short but
 Examples:
 
 ```text
-feature/parts-list
-bugfix/quantity-validation
+feature/ticket-status
+bugfix/status-validation
 chore/configure-eslint
-docs/development-guidelines
-refactor/parts-list-rendering
-test/quantity-validation
+docs/api-documentation
+refactor/ticket-repository
+test/ticket-validation
 ```
 
 ### Atomic Commits
@@ -88,26 +87,24 @@ Common commit types:
 
 - `feat`: a new feature or user-facing capability
 - `fix`: a bug fix or a change that fixes broken behavior
-- `style`: visual/UI styling changes, such as layout, spacing, colors, or typography
 - `refactor`: code restructuring that does not change behavior
 - `chore`: maintenance tasks, tooling changes, configuration changes, or other non-feature work
 - `docs`: documentation changes
 - `test`: test additions or test changes
 
-For this project, use `style` for visual UI changes. Use `refactor` only when changing code structure without changing the visible behavior or user experience.
+Use `refactor` only when changing code structure without changing observable behavior.
 
-The optional scope should describe the feature, module, or area of the project affected by the change (e.g., `parts`, `frontend`, or `auth`). Avoid using individual file names (e.g., `index.js` or `App.tsx`) as scopes. Scopes should provide meaningful context about the change rather than identify specific files.
+The optional scope should describe the feature, module, or area of the backend affected by the change (e.g., `api`, `database`, `ticket`, or `auth`). Avoid using individual file names (e.g., `ticket-routes.ts`) as scopes. Scopes should provide meaningful context about the change rather than identify specific files.
 
 Examples:
 
 ```text
-feat(parts): add parts list view
-fix(parts): correct quantity validation
-style(parts): improve mobile layout
-refactor(parts): simplify part list rendering
-chore(frontend): configure ESLint
-docs: add development guidelines
-test(parts): add unit tests for quantity validation
+feat(ticket): add partial delivery status
+fix(ticket): require partial delivery notes
+refactor(repository): simplify ticket queries
+chore(tooling): configure ESLint
+docs(api): update Swagger definition
+test(api): add status validation cases
 ```
 
 ## Code Style and Conventions
@@ -116,9 +113,9 @@ The following conventions should be followed to keep the **PartFlow** codebase c
 
 ### General Guidelines
 
-- Use TypeScript for both frontend and backend development.
+- Use TypeScript for backend development.
 - Write clear, readable, and self-explanatory code.
-- Keep functions and components small and focused on a single responsibility.
+- Keep functions and modules small and focused on a single responsibility.
 - Avoid unnecessary code duplication.
 - Prefer meaningful names over excessive comments.
 - Use English for variable names, function names, comments, and documentation.
@@ -128,20 +125,11 @@ The following conventions should be followed to keep the **PartFlow** codebase c
 
 Use consistent naming conventions throughout the project:
 
-- **PascalCase** for React components, types, and interfaces (e.g., PartCard, PartDetails).
-- **camelCase** for variables, functions, and hooks (e.g., fetchParts, useParts).
-- **UPPER_SNAKE_CASE** for constants that represent fixed, application-wide values (e.g., MAX_FILE_SIZE).
-- **PascalCase** for React component files (e.g., PartCard.tsx).
-- **camelCase** for utility files and hooks (e.g., formatDate.ts, useParts.ts).
-
-### React Guidelines
-
-- Use functional components and React hooks.
-- Prefer reusable components over duplicated UI code.
-- Keep business logic separate from UI components when practical.
-- Use TypeScript types or interfaces to define component props.
-- Follow a mobile-first approach when implementing responsive layouts.
-- Use Material UI components and the shared theme for consistent styling once they are introduced.
+- **PascalCase** for types and interfaces (e.g., `Ticket`, `RequestItem`).
+- **camelCase** for variables and functions (e.g., `requesterId`, `updateTicketStatus`).
+- **UPPER_SNAKE_CASE** for fixed application-wide constants (e.g., `MAX_TICKET_ID`).
+- **kebab-case** for multi-word TypeScript filenames (e.g., `ticket-routes.ts`, `error-middleware.ts`).
+- **snake_case** for PostgreSQL columns and corresponding JSON API fields (e.g., `requester_id`, `needed_by`).
 
 ### Comments and Documentation
 
