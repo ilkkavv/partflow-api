@@ -166,7 +166,7 @@ Tickets can only be deleted when they have one of the following statuses:
 
 Tickets with the `requested`, `processed`, `received-partial`, or `received-incomplete` status cannot be deleted. This restriction protects active purchase requests and unresolved deliveries from accidental deletion.
 
-An attempt to delete an active ticket returns:
+An attempt to delete a ticket that does not exist or whose status does not allow deletion returns:
 
 ```http
 409 Conflict
