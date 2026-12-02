@@ -156,7 +156,7 @@
     "/ticket/{id}/status": {
       "patch": {
         "summary": "Update ticket status",
-        "description": "Changes the status of a ticket and records the Microsoft Entra ID of the user making the update. A non-empty notes value is required when the new status is received-incomplete. Notes are cleared for all other statuses.",
+        "description": "Changes the status of a ticket and records the Microsoft Entra ID of the user making the update. Non-empty delivery_issue_notes are required for received-incomplete, and non-empty partial_delivery_notes are required for received-partial. Notes that do not apply to the new status are cleared.",
         "operationId": "UpdateTicketStatus",
         "parameters": [
           {
@@ -184,7 +184,7 @@
             }
           },
           "400": {
-            "description": "Invalid ticket ID, status, updater ID, or notes. Notes are required when status is received-incomplete."
+            "description": "Invalid ticket ID, status, updater ID, or delivery notes. Status-dependent notes are required for received-incomplete and received-partial."
           },
           "401": {
             "description": "Invalid or missing API key."
@@ -227,11 +227,6 @@
           "type": "string",
           "minLength": 1,
           "description": "Required destination where the requested parts should be delivered."
-        },
-        "notes": {
-          "type": "string",
-          "x-nullable": true,
-          "description": "Optional additional notes for the ticket."
         },
         "request_items": {
           "type": "array",
@@ -294,6 +289,7 @@
             "requested",
             "processed",
             "received-complete",
+            "received-partial",
             "received-incomplete",
             "cancelled"
           ]
@@ -303,9 +299,13 @@
           "format": "uuid",
           "description": "Microsoft Entra ID of the user updating the ticket."
         },
-        "notes": {
+        "delivery_issue_notes": {
           "type": "string",
-          "description": "Optional status update notes. A non-empty value is required when status is received-incomplete; notes are cleared for all other statuses."
+          "description": "Details about an incorrect, damaged, or otherwise deficient delivery. A non-empty value is required when status is received-incomplete."
+        },
+        "partial_delivery_notes": {
+          "type": "string",
+          "description": "Details about a delivery containing only some of the requested items. A non-empty value is required when status is received-partial."
         }
       }
     },
@@ -345,6 +345,7 @@
             "requested",
             "processed",
             "received-complete",
+            "received-partial",
             "received-incomplete",
             "cancelled"
           ]
@@ -364,9 +365,15 @@
         "delivery_destination": {
           "type": "string"
         },
-        "notes": {
+        "delivery_issue_notes": {
           "type": "string",
-          "x-nullable": true
+          "x-nullable": true,
+          "description": "Details about an incorrect, damaged, or otherwise deficient delivery. Present for received-incomplete tickets."
+        },
+        "partial_delivery_notes": {
+          "type": "string",
+          "x-nullable": true,
+          "description": "Details about a delivery containing only some of the requested items. Present for received-partial tickets."
         },
         "items": {
           "type": "array",
@@ -412,6 +419,7 @@
             "requested",
             "processed",
             "received-complete",
+            "received-partial",
             "received-incomplete",
             "cancelled"
           ]
@@ -431,9 +439,15 @@
         "delivery_destination": {
           "type": "string"
         },
-        "notes": {
+        "delivery_issue_notes": {
           "type": "string",
-          "x-nullable": true
+          "x-nullable": true,
+          "description": "Details about an incorrect, damaged, or otherwise deficient delivery. Present for received-incomplete tickets."
+        },
+        "partial_delivery_notes": {
+          "type": "string",
+          "x-nullable": true,
+          "description": "Details about a delivery containing only some of the requested items. Present for received-partial tickets."
         },
         "items": {
           "type": "array",
@@ -448,6 +462,7 @@
       "required": [
         "id",
         "requester_id",
+        "updater_id",
         "status",
         "created_at",
         "updated_at",
@@ -465,8 +480,7 @@
         },
         "updater_id": {
           "type": "string",
-          "format": "uuid",
-          "x-nullable": true
+          "format": "uuid"
         },
         "machine_id": {
           "type": "string",
@@ -478,6 +492,7 @@
             "requested",
             "processed",
             "received-complete",
+            "received-partial",
             "received-incomplete",
             "cancelled"
           ]
@@ -497,9 +512,15 @@
           "type": "string",
           "format": "date"
         },
-        "notes": {
+        "delivery_issue_notes": {
           "type": "string",
-          "x-nullable": true
+          "x-nullable": true,
+          "description": "Details about an incorrect, damaged, or otherwise deficient delivery. Present for received-incomplete tickets."
+        },
+        "partial_delivery_notes": {
+          "type": "string",
+          "x-nullable": true,
+          "description": "Details about a delivery containing only some of the requested items. Present for received-partial tickets."
         }
       }
     },
