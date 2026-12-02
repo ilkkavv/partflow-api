@@ -105,12 +105,17 @@ The prototype database must support the following requirements:
 
 - Store purchase request tickets.
 - Associate each ticket with the Microsoft Entra ID of its creator.
+- Store the Microsoft Entra ID of the user who last updated a ticket.
 - Allow a ticket to contain one or more requested items.
 - Store the identifying and descriptive information submitted for each item.
 - Store the requested quantity of each item.
+- Optionally store the expected lead time for each requested item.
 - Optionally associate a ticket with a machine identifier.
+- Store the destination to which the requested items should be delivered.
 - Store the date by which the requested items are needed.
 - Track the current processing status of a ticket.
+- Store delivery issue details when a received delivery contains incorrect, damaged, or otherwise deficient items.
+- Store partial delivery details when only some of the ticket's requested items have been delivered.
 - Store ticket creation and modification timestamps.
 - Remove a ticket's items automatically when the ticket is deleted.
 - Support both requester and buyer Power Apps workflows.
@@ -133,15 +138,20 @@ The database uses a simplified data model consisting of tickets and their reques
 The following design decisions were made for the prototype:
 
 - `requester_id` stores the Microsoft Entra user ID of the ticket creator.
+- `updater_id` stores the Microsoft Entra user ID of the user who last updated the ticket. It is optional until the ticket is updated.
 - User profile information is retrieved through Microsoft services and is not duplicated in PostgreSQL.
 - `machine_id` is an optional external identifier in the prototype. In production, each ticket must be associated with a machine or project. Maintaining a machine registry and validating identifiers against it are outside the scope of the prototype, so the database allows NULL when no machine identifier is available. When an identifier is provided, it is stored as text.
+- `delivery_destination` and `needed_by` are required for every ticket.
 - Requested item information is stored directly in `ticket_item`.
 - `part_id` represents an external or sample part identifier and is not a foreign key.
 - `manufacturer_id` represents an external or sample manufacturer identifier and is not a foreign key.
+- `lead_time_days` is optional, but when provided it cannot be negative.
 - The spare parts catalog is represented by static sample data in Power Apps.
 - Ticket status is stored at the ticket level.
 - Individual ticket items do not have separate processing statuses.
 - A database check constraint limits tickets to the supported status values.
+- `delivery_issue_notes` describes problems in a received delivery, such as an incorrect or damaged item. A non-empty value is required when the ticket status is `received-incomplete`.
+- `partial_delivery_notes` describes which parts of a ticket have been delivered when the delivery does not yet contain all requested items. A non-empty value is required when the ticket status is `received-partial`.
 - Authorization and workflow rules are outside the responsibility of the database schema. The current prototype uses shared API key authentication. User- and role-specific authorization is not enforced by the database or backend; the requester and buyer Power Apps applications provide separate user experiences.
 
 Storing the submitted item details in `ticket_item` also creates a snapshot of the information shown to the requester when the ticket was created. This can be useful in a future integration if item names or descriptions later change in Business Central.
@@ -156,7 +166,7 @@ The database contains a one-to-many relationship between tickets and ticket item
 
 ![PartFlow PostgreSQL database entity relationship diagram](./diagram.png)
 
-The diagram represents only the implemented PostgreSQL schema. The external sample part model is not stored in PostgreSQL and is therefore not included in the diagram.
+The diagram illustrates the one-to-many relationship between tickets and ticket items. The column tables below describe the current implemented PostgreSQL schema. The external sample part model is not stored in PostgreSQL and is therefore not included in the diagram.
 
 A ticket can technically exist without items at the database level. The backend API requires at least one requested item when a ticket is created.
 
@@ -164,17 +174,23 @@ A ticket can technically exist without items at the database level. The backend 
 
 The `ticket` table stores purchase request tickets.
 
-| Column         | Type          | Required | Default           | Description                                            |
-| -------------- | ------------- | -------: | ----------------- | ------------------------------------------------------ |
-| `id`           | `SERIAL`      |      Yes | Auto-generated    | Primary key and unique ticket identifier               |
-| `requester_id` | `UUID`        |      Yes | —                 | Microsoft Entra user ID of the ticket creator          |
-| `machine_id`   | `TEXT`        |       No | `NULL`            | Optional external identifier of the associated machine |
-| `status`       | `TEXT`        |      Yes | `requested`       | Current processing status of the ticket                |
-| `created_at`   | `TIMESTAMPTZ` |      Yes | Current timestamp | Time at which the ticket was created                   |
-| `updated_at`   | `TIMESTAMPTZ` |      Yes | Current timestamp | Time at which the ticket was last updated              |
-| `needed_by`    | `DATE`        |       No | `NULL`            | Date by which the requested items are needed           |
+| Column                   | Type          |    Required | Default           | Description                                                                           |
+| ------------------------ | ------------- | ----------: | ----------------- | ------------------------------------------------------------------------------------- |
+| `id`                     | `SERIAL`      |         Yes | Auto-generated    | Primary key and unique ticket identifier                                              |
+| `requester_id`           | `UUID`        |         Yes | —                 | Microsoft Entra user ID of the ticket creator                                         |
+| `updater_id`             | `UUID`        |          No | `NULL`            | Microsoft Entra user ID of the user who last updated the ticket                       |
+| `machine_id`             | `TEXT`        |          No | `NULL`            | Optional external identifier of the associated machine                                |
+| `status`                 | `TEXT`        |         Yes | `requested`       | Current processing status of the ticket                                               |
+| `created_at`             | `TIMESTAMPTZ` |         Yes | Current timestamp | Time at which the ticket was created                                                  |
+| `updated_at`             | `TIMESTAMPTZ` |         Yes | Current timestamp | Time at which the ticket was last updated                                             |
+| `delivery_destination`   | `TEXT`        |         Yes | —                 | Destination to which the requested items should be delivered                          |
+| `needed_by`              | `DATE`        |         Yes | —                 | Date by which the requested items are needed                                          |
+| `delivery_issue_notes`   | `TEXT`        | Conditional | `NULL`            | Details about incorrect, damaged, or otherwise deficient items in a received delivery |
+| `partial_delivery_notes` | `TEXT`        | Conditional | `NULL`            | Details about a delivery containing only some of the items requested on the ticket    |
 
 The `status` column uses a check constraint that accepts only the supported ticket statuses.
+
+The `delivery_issue_notes` column must contain a non-empty value when `status` is `received-incomplete`. The `partial_delivery_notes` column must contain a non-empty value when `status` is `received-partial`. These requirements are enforced with database check constraints.
 
 The database sets `updated_at` when a ticket is created. It does not update the value automatically after every modification. The backend is responsible for updating it when relevant ticket data changes.
 
@@ -187,13 +203,16 @@ The `ticket_item` table stores the individual spare-part items contained in a ti
 | `id`              | `SERIAL`  |      Yes | Auto-generated | Primary key and unique ticket item identifier               |
 | `ticket_id`       | `INTEGER` |      Yes | —              | Identifier of the ticket containing the item                |
 | `part_id`         | `TEXT`    |       No | `NULL`         | External or sample identifier of the requested spare part   |
-| `name`            | `TEXT`    |       No | `NULL`         | Name of the requested item at the time of submission        |
-| `description`     | `TEXT`    |       No | `NULL`         | Description of the requested item at the time of submission |
+| `name`            | `TEXT`    |      Yes | —              | Name of the requested item at the time of submission        |
+| `description`     | `TEXT`    |      Yes | —              | Description of the requested item at the time of submission |
 | `manufacturer_id` | `TEXT`    |       No | `NULL`         | External or sample manufacturer identifier                  |
+| `lead_time_days`  | `INTEGER` |       No | `NULL`         | Optional expected lead time in days                         |
 | `quantity`        | `INTEGER` |      Yes | —              | Number of requested units                                   |
 | `photo`           | `BYTEA`   |       No | `NULL`         | Optional binary image data associated with the item         |
 
 The `quantity` column has a check constraint requiring its value to be greater than zero.
+
+When `lead_time_days` is provided, a check constraint requires it to be zero or greater.
 
 In the current prototype, the item values originate from the static sample dataset used by Power Apps. In a production implementation, these values would be expected to originate from Business Central or an integration layer connected to it.
 
@@ -222,6 +241,7 @@ Every ticket item must belong to an existing ticket. The database does not allow
 The following values are external identifiers and are not enforced through foreign keys:
 
 - `requester_id`
+- `updater_id`
 - `machine_id`
 - `part_id`
 - `manufacturer_id`
@@ -234,12 +254,14 @@ In a future Business Central integration, `part_id` should use a stable identifi
 
 The `ticket.status` column supports the following values:
 
-| Status      | Description                                                   |
-| ----------- | ------------------------------------------------------------- |
-| `requested` | The ticket has been submitted and is waiting to be processed. |
-| `processed` | The ticket is being handled by a buyer.                       |
-| `received`  | The requested items have been received.                       |
-| `cancelled` | The purchase request has been cancelled.                      |
+| Status                | Description                                                                                    |
+| --------------------- | ---------------------------------------------------------------------------------------------- |
+| `requested`           | The ticket has been submitted and is waiting to be processed.                                  |
+| `processed`           | The ticket is being handled by a buyer.                                                        |
+| `received-complete`   | All items requested on the ticket have been received.                                          |
+| `received-partial`    | Some, but not all, items requested on the ticket have been received.                           |
+| `received-incomplete` | The delivery has been received, but it contains an issue such as an incorrect or damaged item. |
+| `cancelled`           | The purchase request has been cancelled.                                                       |
 
 The default status for a new ticket is:
 
@@ -249,9 +271,9 @@ requested
 
 The database check constraint prevents unsupported status values from being stored.
 
-Only tickets with the `received` or `cancelled` status should be deleted through the REST API. This is an application-level business rule and is not enforced by the database schema itself.
+The `received-partial` status requires non-empty `partial_delivery_notes` describing the partial delivery. The `received-incomplete` status requires non-empty `delivery_issue_notes` describing the problem with the received delivery.
 
-The database permits a direct SQL `DELETE` operation regardless of ticket status. The backend must therefore validate the ticket status before executing the deletion.
+Rules determining which ticket statuses can be deleted belong to the application layer and are not enforced by the database schema. The database permits a direct SQL `DELETE` operation regardless of ticket status.
 
 ## Database Initialization
 
@@ -355,7 +377,8 @@ If PostgreSQL remains part of the production architecture, the following improve
 - Introduce database migrations instead of recreating tables with `schema.sql`.
 - Add indexes for frequently queried columns such as `requester_id`, `status`, `created_at`, and `ticket_id`.
 - Update `updated_at` automatically with a database trigger.
-- Introduce a ticket status history for auditing workflow changes.
+- Consider making `lead_time_days` required so that the earliest estimated delivery date can be calculated for requested items.
+- Introduce a ticket update history or audit log that records the ticket status, `updater_id`, `updated_at`, `delivery_issue_notes`, and `partial_delivery_notes` for each update. This would preserve previous values and allow ticket changes to be reviewed later.
 - Replace hard deletion with archival or soft deletion.
 - Add database-level protection for terminal ticket deletion rules where appropriate.
 - Store image files in object storage and keep only their references in PostgreSQL.
