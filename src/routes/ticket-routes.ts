@@ -145,6 +145,7 @@ router.post("/", async (req, res, next) => {
         return (
             typeof value.name === "string" &&
             typeof value.description === "string" &&
+            value.photo === undefined &&
             typeof quantity === "number" &&
             Number.isInteger(quantity) &&
             quantity > 0 &&
@@ -170,7 +171,7 @@ router.post("/", async (req, res, next) => {
     if (!itemsAreValid) {
         res.status(400).json({
             message:
-                "Each item must have a name, description, positive integer quantity, optional non-negative integer lead_time_days, and valid optional text fields"
+                "Each item must have a name, description, positive integer quantity, optional non-negative integer lead_time_days, valid optional text fields, and no photo field"
         });
         return;
     }

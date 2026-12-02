@@ -146,7 +146,7 @@ The following design decisions were made for the prototype:
 - `part_id` represents an external or sample part identifier and is not a foreign key.
 - `manufacturer_id` represents an external or sample manufacturer identifier and is not a foreign key.
 - `lead_time_days` is included for potential future use but is not currently used by the PartFlow Power Apps applications.
-- `photo` is supported by the backend ticket item model but is not currently used by the PartFlow Power Apps applications.
+- The `photo` column is reserved for possible future use. The current prototype API does not accept or store photos when tickets are created.
 - The spare parts catalog is represented by static sample data in Power Apps.
 - Ticket status is stored at the ticket level.
 - Individual ticket items do not have separate processing statuses.

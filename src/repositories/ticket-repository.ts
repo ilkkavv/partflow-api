@@ -129,10 +129,9 @@ export async function createTicket(
                     description,
                     manufacturer_id,
                     lead_time_days,
-                    quantity,
-                    photo
+                    quantity
                 )
-                VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                VALUES ($1, $2, $3, $4, $5, $6, $7)
                 RETURNING *`,
                 [
                     ticket.id,
@@ -141,8 +140,7 @@ export async function createTicket(
                     item.description,
                     item.manufacturer_id ?? null,
                     item.lead_time_days ?? null,
-                    item.quantity,
-                    item.photo ? Buffer.from(item.photo, "base64") : null
+                    item.quantity
                 ]
             );
 

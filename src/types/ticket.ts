@@ -5,7 +5,6 @@ export interface RequestItem {
     manufacturer_id?: string;
     lead_time_days?: number | null;
     quantity: number;
-    photo?: string | null;
 }
 
 export type TicketStatus =

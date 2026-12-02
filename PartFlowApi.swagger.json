@@ -267,12 +267,6 @@
           "type": "integer",
           "format": "int32",
           "minimum": 1
-        },
-        "photo": {
-          "type": "string",
-          "format": "byte",
-          "x-nullable": true,
-          "description": "Optional Base64-encoded image data."
         }
       }
     },

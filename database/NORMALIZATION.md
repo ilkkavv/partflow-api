@@ -45,7 +45,7 @@ PURCHASE_REQUEST(
 )
 ```
 
-Ticket-level data includes the requester, updater, machine, status, timestamps, delivery destination, needed-by date, and delivery notes. Each requested item includes identifying and descriptive information, lead time, quantity, and an optional photo.
+Ticket-level data includes the requester, updater, machine, status, timestamps, delivery destination, needed-by date, and delivery notes. Each requested item includes identifying and descriptive information, lead time, and quantity. The schema reserves an optional photo column for possible future use, but the current prototype API does not accept photos.
 
 The repeating `request_items` collection is suitable for API data transfer but is not a normalized relational structure.
 
