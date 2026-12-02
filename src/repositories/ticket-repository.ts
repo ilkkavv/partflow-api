@@ -175,27 +175,39 @@ export async function createTicket(
  * @param ticketId - ID of the ticket to update.
  * @param status - New status for the ticket.
  * @param updaterId - UUID of the user updating the ticket.
- * @param notes - Optional message, required when status is received-incomplete.
+ * @param deliveryIssueNotes - Required when status is received-incomplete.
+ * @param partialDeliveryNotes - Required when status is received-partial.
  * @returns The updated ticket, or undefined if no matching ticket exists.
  */
 export async function updateTicketStatus(
     ticketId: number,
     status: TicketStatus,
     updaterId: string,
-    notes?: string
+    deliveryIssueNotes?: string,
+    partialDeliveryNotes?: string
 ): Promise<Ticket | undefined> {
     const result = await pool.query<Ticket>(
         `UPDATE ticket
          SET status = $1,
              updater_id = $2,
              updated_at = CURRENT_TIMESTAMP,
-             notes = CASE
+             delivery_issue_notes = CASE
                  WHEN $1 = 'received-incomplete' THEN $4
+                 ELSE NULL
+             END,
+             partial_delivery_notes = CASE
+                 WHEN $1 = 'received-partial' THEN $5
                  ELSE NULL
              END
          WHERE id = $3
          RETURNING *`,
-        [status, updaterId, ticketId, notes ?? null]
+        [
+            status,
+            updaterId,
+            ticketId,
+            deliveryIssueNotes ?? null,
+            partialDeliveryNotes ?? null
+        ]
     );
 
     return result.rows[0];
