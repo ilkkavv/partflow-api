@@ -37,7 +37,7 @@ export interface Ticket {
     created_at: Date;
     updated_at: Date;
     delivery_destination: string;
-    needed_by: Date;
+    needed_by: string;
     delivery_issue_notes: string | null;
     partial_delivery_notes: string | null;
     items: (Omit<TicketItem, "photo"> & { photo: string | null })[];
