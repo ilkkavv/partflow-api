@@ -166,7 +166,7 @@ The database contains a one-to-many relationship between tickets and ticket item
 
 ![PartFlow PostgreSQL database entity relationship diagram](./diagram.png)
 
-The diagram illustrates the one-to-many relationship between tickets and ticket items. The column tables below describe the current implemented PostgreSQL schema. The external sample part model is not stored in PostgreSQL and is therefore not included in the diagram.
+The diagram represents the current implemented PostgreSQL schema and the one-to-many relationship between tickets and ticket items. The external sample part model is not stored in PostgreSQL and is therefore not included in the diagram.
 
 A ticket can technically exist without items at the database level. The backend API requires at least one requested item when a ticket is created.
 
