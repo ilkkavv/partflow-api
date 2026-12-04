@@ -16,7 +16,7 @@ CREATE TABLE ticket
     updater_id UUID,
     machine_id TEXT,
     status TEXT NOT NULL DEFAULT 'requested'
-        CHECK (status IN ('requested', 'processed', 'received-complete', 'received-partial', 'received-incomplete', 'cancelled')),
+        CHECK (status IN ('requested', 'processed', 'received-complete', 'received-incomplete', 'cancelled')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     delivery_destination TEXT NOT NULL,
@@ -24,23 +24,11 @@ CREATE TABLE ticket
     delivery_issue_notes TEXT,
     partial_delivery_notes TEXT,
 
-    CONSTRAINT ticket_delivery_issue_notes_check
-        CHECK (
-            status <> 'received-incomplete'
-            OR (
-                delivery_issue_notes IS NOT NULL
-                AND TRIM(delivery_issue_notes) <> ''
-            )
-        ),
-
-    CONSTRAINT ticket_partial_delivery_notes_check
-        CHECK (
-            status <> 'received-partial'
-            OR (
-                partial_delivery_notes IS NOT NULL
-                AND TRIM(partial_delivery_notes) <> ''
-            )
-        )
+    CONSTRAINT ticket_incomplete_notes_check CHECK (
+        status <> 'received-incomplete'
+        OR COALESCE(TRIM(delivery_issue_notes), '') <> ''
+        OR COALESCE(TRIM(partial_delivery_notes), '') <> ''
+    )
 );
 
 CREATE TABLE ticket_item
