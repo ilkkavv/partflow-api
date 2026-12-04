@@ -99,8 +99,8 @@ The optional scope should describe the feature, module, or area of the backend a
 Examples:
 
 ```text
-feat(ticket): add partial delivery status
-fix(ticket): require partial delivery notes
+feat(ticket): append delivery notes on status updates
+fix(ticket): validate notes for incomplete deliveries
 refactor(repository): simplify ticket queries
 chore(tooling): configure ESLint
 docs(api): update Swagger definition
@@ -125,7 +125,7 @@ The following conventions should be followed to keep the **PartFlow** codebase c
 
 Use consistent naming conventions throughout the project:
 
-- **PascalCase** for types and interfaces (e.g., `Ticket`, `RequestItem`).
+- **PascalCase** for types and interfaces (e.g., `Ticket`, `TicketItem`).
 - **camelCase** for variables and functions (e.g., `requesterId`, `updateTicketStatus`).
 - **UPPER_SNAKE_CASE** for fixed application-wide constants (e.g., `MAX_TICKET_ID`).
 - **kebab-case** for multi-word TypeScript filenames (e.g., `ticket-routes.ts`, `error-middleware.ts`).
