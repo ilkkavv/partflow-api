@@ -205,7 +205,7 @@ Ticket statuses represent the current stage of a purchase request:
 - `received-incomplete` – Some requested items are missing, or the delivery has another issue such as an incorrect or damaged item.
 - `cancelled` – The purchase request has been cancelled.
 
-Every status update requires a valid Microsoft Entra user ID in `updater_id`. Updating a ticket also updates its `updated_at` timestamp.
+Every status update requires the updater's Microsoft Entra user ID in `updater_id`. The backend validates the UUID format and updates the ticket's `updated_at` timestamp.
 
 Every PATCH request with status `received-incomplete` must include new, non-blank text in at least one of `delivery_issue_notes` or `partial_delivery_notes`, even when the ticket already has notes.
 
@@ -229,7 +229,7 @@ This section explains how to set up and run the PartFlow backend locally using N
 Make sure the following tools are installed:
 
 - Git
-- Node.js 26 LTS
+- Node.js 26, matching the Docker image
 - npm (included with Node.js)
 - PostgreSQL
 - Docker or Docker Desktop (optional, for containerized execution)
@@ -253,7 +253,7 @@ cd partflow-backend
 
 ### PostgreSQL Database
 
-The backend requires a PostgreSQL database.
+The backend requires a PostgreSQL database with TLS enabled. The current prototype encrypts the database connection with TLS and uses `rejectUnauthorized: false`, which disables server certificate verification.
 
 Refer to the [PostgreSQL documentation](https://www.postgresql.org/docs/) for instructions on how to:
 
