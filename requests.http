@@ -78,7 +78,7 @@ Accept: application/json
   "updater_id": "invalid-uuid"
 }
 
-### Update to received-partial without notes — expected 400
+### Update to received-incomplete without notes on a new ticket — expected 400
 PATCH {{baseUrl}}/api/ticket/{{createTicket.response.body.$.id}}/status
 x-api-key: {{$dotenv API_KEY}}
 Content-Type: application/json
@@ -89,7 +89,7 @@ Accept: application/json
   "updater_id": "{{updaterId}}"
 }
 
-### Update to received-partial — expected 200
+### Update to received-incomplete with partial delivery notes — expected 200
 PATCH {{baseUrl}}/api/ticket/{{createTicket.response.body.$.id}}/status
 x-api-key: {{$dotenv API_KEY}}
 Content-Type: application/json
@@ -105,7 +105,7 @@ Accept: application/json
 DELETE {{baseUrl}}/api/ticket/{{createTicket.response.body.$.id}}
 x-api-key: {{$dotenv API_KEY}}
 
-### Update to received-incomplete without notes — expected 400
+### Update to received-incomplete without new notes after saving partial delivery notes — expected 400
 PATCH {{baseUrl}}/api/ticket/{{createTicket.response.body.$.id}}/status
 x-api-key: {{$dotenv API_KEY}}
 Content-Type: application/json
@@ -116,7 +116,7 @@ Accept: application/json
   "updater_id": "{{updaterId}}"
 }
 
-### Update to received-incomplete — expected 200
+### Update to received-incomplete with delivery issue notes — expected 200
 PATCH {{baseUrl}}/api/ticket/{{createTicket.response.body.$.id}}/status
 x-api-key: {{$dotenv API_KEY}}
 Content-Type: application/json
