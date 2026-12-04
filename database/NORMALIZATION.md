@@ -107,7 +107,7 @@ In `ticket`, all ticket attributes depend on `ticket.id`. External user and mach
 
 In `ticket_item`, all item attributes depend on `ticket_item.id`. Although a `part_id` may be associated with a name, description, or manufacturer in an external catalog, it is not treated as a candidate key in this database. These values form a historical snapshot of the item information submitted with the ticket.
 
-The status-dependent requirements for `delivery_issue_notes` and `partial_delivery_notes` are data integrity rules. They do not introduce transitive dependencies or require further decomposition.
+The `received-incomplete` status covers partial deliveries and other delivery issues. The `ticket_incomplete_notes_check` constraint requires the stored ticket to have text in at least one of `delivery_issue_notes` or `partial_delivery_notes`. Both fields depend on `ticket.id` and remain attributes of `ticket` in Third Normal Form.
 
 ### Fourth Normal Form
 
