@@ -191,14 +191,16 @@ router.post("/", async (req, res, next) => {
     }
 });
 
+
 /**
  * Updates the status of an existing ticket.
  *
  * @param req.params.id - ID of the ticket to update.
  * @body status - New ticket status.
  * @body updater_id - UUID of the user updating the ticket.
- * @body delivery_issue_notes - Required when status is received-incomplete.
- * @body partial_delivery_notes - Required when status is received-partial.
+ * @body delivery_issue_notes - Optional delivery issue notes to append.
+ * @body partial_delivery_notes - Optional partial delivery notes to append.
+ * At least one notes field must contain new text when status is received-incomplete.
  * @returns HTTP 200 with the updated ticket, HTTP 400 for invalid input,
  * or HTTP 404 if the ticket does not exist.
  */
@@ -232,7 +234,6 @@ router.patch("/:id/status", async (req, res, next) => {
         "requested",
         "processed",
         "received-complete",
-        "received-partial",
         "received-incomplete",
         "cancelled"
     ];
@@ -242,8 +243,7 @@ router.patch("/:id/status", async (req, res, next) => {
         !allowedStatuses.includes(status as TicketStatus)
     ) {
         res.status(400).json({
-            message:
-                "Invalid ticket status"
+            message: "Invalid ticket status"
         });
         return;
     }
@@ -278,24 +278,24 @@ router.patch("/:id/status", async (req, res, next) => {
         return;
     }
 
-    if (
-        status === "received-incomplete" &&
-        (typeof delivery_issue_notes !== "string" ||
-            delivery_issue_notes.trim() === "")
-    ) {
-        res.status(400).json({
-            message: "Delivery issue notes are required when status is received-incomplete"
-        });
-        return;
-    }
+    const deliveryIssueNotes =
+        typeof delivery_issue_notes === "string"
+            ? delivery_issue_notes.trim()
+            : undefined;
+
+    const partialDeliveryNotes =
+        typeof partial_delivery_notes === "string"
+            ? partial_delivery_notes.trim()
+            : undefined;
 
     if (
-        status === "received-partial" &&
-        (typeof partial_delivery_notes !== "string" ||
-            partial_delivery_notes.trim() === "")
+        status === "received-incomplete" &&
+        !deliveryIssueNotes &&
+        !partialDeliveryNotes
     ) {
         res.status(400).json({
-            message: "Partial delivery notes are required when status is received-partial"
+            message:
+                "Provide delivery_issue_notes or partial_delivery_notes when status is received-incomplete"
         });
         return;
     }
@@ -305,12 +305,8 @@ router.patch("/:id/status", async (req, res, next) => {
             ticketId,
             status as TicketStatus,
             updater_id,
-            typeof delivery_issue_notes === "string"
-                ? delivery_issue_notes.trim()
-                : undefined,
-            typeof partial_delivery_notes === "string"
-                ? partial_delivery_notes.trim()
-                : undefined
+            deliveryIssueNotes,
+            partialDeliveryNotes
         );
 
         if (!ticket) {
