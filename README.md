@@ -79,7 +79,7 @@ This backend is responsible for:
 - Managing ticket statuses throughout the purchase request process
 - Associating each ticket with its creator through the `requester_id` field
 - Recording the user responsible for each status update through the `updater_id` field
-- Validating delivery details for complete, partial, and incomplete deliveries
+- Requiring delivery notes when a ticket is updated to `received-incomplete`
 - Enabling the requester application to identify and display tickets created by the current user
 - Enabling the buyer application to view and process all submitted tickets
 - Providing a shared integration point for the PartFlow Power Apps applications
@@ -115,10 +115,10 @@ The cloud deployment is intended for demonstration and course project use.
 
 - REST API for creating, retrieving, updating, and deleting purchase request tickets
 - Support for multiple requested spare-part items within a ticket
-- Ticket status management using the `requested`, `processed`, `received-complete`, `received-partial`, `received-incomplete`, and `cancelled` states
+- Ticket status management using the `requested`, `processed`, `received-complete`, `received-incomplete`, and `cancelled` states
 - Association of tickets with their creators through Microsoft Entra user IDs
 - Recording the Microsoft Entra user ID responsible for each status update
-- Separate notes for partial deliveries and deliveries containing incorrect, damaged, or otherwise deficient items
+- Separate notes for partial deliveries and other delivery issues, with new entries appended to existing notes
 - Support for separate requester and buyer Power Apps workflows
 - Status-based deletion protection that allows only `received-complete` and `cancelled` tickets to be deleted
 - PostgreSQL persistence
@@ -152,7 +152,7 @@ API keys and other credentials must not be committed to version control or inclu
 | `GET`    | `/api/ticket`              | Retrieve all tickets and their requested items                         |
 | `GET`    | `/api/ticket/:id`          | Retrieve all tickets associated with a requester UUID                  |
 | `POST`   | `/api/ticket`              | Create a ticket and its requested items                                |
-| `PATCH`  | `/api/ticket/:id/status`   | Update a ticket's status, updater, and status-dependent delivery notes |
+| `PATCH`  | `/api/ticket/:id/status`   | Update a ticket's status and updater, and append any supplied delivery notes |
 | `DELETE` | `/api/ticket/:id`          | Delete a ticket if its status is `received-complete` or `cancelled`    |
 
 Example HTTP requests for development and manual testing are available in `requests.http`.
@@ -164,7 +164,7 @@ Tickets can only be deleted when they have one of the following statuses:
 - `received-complete`
 - `cancelled`
 
-Tickets with the `requested`, `processed`, `received-partial`, or `received-incomplete` status cannot be deleted. This restriction protects active purchase requests and unresolved deliveries from accidental deletion.
+Tickets with the `requested`, `processed`, or `received-incomplete` status cannot be deleted. This restriction protects active purchase requests and unresolved deliveries from accidental deletion.
 
 An attempt to delete a ticket that does not exist or whose status does not allow deletion returns:
 
@@ -190,7 +190,7 @@ The PostgreSQL database stores purchase request tickets and their requested spar
 - Each requested item belongs to a single ticket.
 - Ticket status represents the current stage of the purchase request process.
 - Every ticket has a delivery destination and a needed-by date.
-- Delivery issue notes are stored for incomplete deliveries, while partial delivery notes describe which requested items have been delivered.
+- `delivery_issue_notes` records delivery issues such as incorrect or damaged items. `partial_delivery_notes` records which requested items have been delivered or are still missing. Both fields retain earlier entries when the status changes.
 - `lead_time_days` is available for potential future use but is not currently used by the PartFlow Power Apps applications.
 
 For table definitions, relationships, constraints, and database setup instructions, see the [database documentation](./database/README.md).
@@ -202,13 +202,14 @@ Ticket statuses represent the current stage of a purchase request:
 - `requested` – The ticket has been submitted and is waiting to be processed.
 - `processed` – The ticket is being handled by a buyer.
 - `received-complete` – All items requested on the ticket have been received.
-- `received-partial` – Some, but not all, items requested on the ticket have been received.
-- `received-incomplete` – The delivery has been received, but it contains an issue such as an incorrect or damaged item.
+- `received-incomplete` – Some requested items are missing, or the delivery has another issue such as an incorrect or damaged item.
 - `cancelled` – The purchase request has been cancelled.
 
 Every status update requires a valid Microsoft Entra user ID in `updater_id`. Updating a ticket also updates its `updated_at` timestamp.
 
-The `received-partial` status requires non-empty `partial_delivery_notes`. The `received-incomplete` status requires non-empty `delivery_issue_notes`. When a ticket is changed to another status, notes that do not apply to the new status are cleared.
+Every PATCH request with status `received-incomplete` must include new, non-blank text in at least one of `delivery_issue_notes` or `partial_delivery_notes`, even when the ticket already has notes.
+
+For any valid status update, the API trims incoming notes and appends non-blank text to the corresponding field, separated from earlier entries by a blank line. Omitted or blank notes preserve the stored value.
 
 Only tickets with the `received-complete` or `cancelled` status can be deleted. Tickets that are still active or have unresolved deliveries are protected from deletion.
 
@@ -296,7 +297,7 @@ The application uses the following environment variables:
 | `PORT`        | No       | Port on which the HTTP server listens. Defaults to `3000`. |
 | `API_KEY`     | Yes      | API key required in the `x-api-key` request header.        |
 | `DB_HOST`     | Yes      | Hostname or endpoint of the PostgreSQL database.           |
-| `DB_PORT`     | Yes      | PostgreSQL port, typically `5432`.                         |
+| `DB_PORT`     | No       | PostgreSQL port. Defaults to `5432`.                      |
 | `DB_USER`     | Yes      | PostgreSQL username.                                       |
 | `DB_PASSWORD` | Yes      | PostgreSQL password.                                       |
 | `DB_NAME`     | Yes      | Name of the PostgreSQL database.                           |
