@@ -11,7 +11,6 @@ export type TicketStatus =
     | "requested"
     | "processed"
     | "received-complete"
-    | "received-partial"
     | "received-incomplete"
     | "cancelled";
 
