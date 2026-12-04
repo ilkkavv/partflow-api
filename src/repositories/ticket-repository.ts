@@ -165,14 +165,15 @@ export async function createTicket(
 }
 
 /**
- * Updates the status of an existing ticket.
+ * Updates a ticket's status and updater information.
+ * Appends new delivery notes to their respective fields when provided.
  *
  * @param ticketId - ID of the ticket to update.
- * @param status - New status for the ticket.
- * @param updaterId - UUID of the user updating the ticket.
- * @param deliveryIssueNotes - Required when status is received-incomplete.
- * @param partialDeliveryNotes - Required when status is received-partial.
- * @returns The updated ticket, or undefined if no matching ticket exists.
+ * @param status - New ticket status.
+ * @param updaterId - UUID of the user performing the update.
+ * @param deliveryIssueNotes - Optional delivery issue notes to append.
+ * @param partialDeliveryNotes - Optional partial delivery notes to append.
+ * @returns The updated ticket, or undefined if no ticket was found.
  */
 export async function updateTicketStatus(
     ticketId: number,
@@ -187,12 +188,20 @@ export async function updateTicketStatus(
              updater_id = $2,
              updated_at = CURRENT_TIMESTAMP,
              delivery_issue_notes = CASE
-                 WHEN $1 = 'received-incomplete' THEN $4
-                 ELSE NULL
+                 WHEN $4::text IS NULL THEN delivery_issue_notes
+                 ELSE concat_ws(
+                     E'\n\n',
+                     NULLIF(delivery_issue_notes, ''),
+                     $4::text
+                 )
              END,
              partial_delivery_notes = CASE
-                 WHEN $1 = 'received-partial' THEN $5
-                 ELSE NULL
+                 WHEN $5::text IS NULL THEN partial_delivery_notes
+                 ELSE concat_ws(
+                     E'\n\n',
+                     NULLIF(partial_delivery_notes, ''),
+                     $5::text
+                 )
              END
          WHERE id = $3
          RETURNING *`,
@@ -200,8 +209,8 @@ export async function updateTicketStatus(
             status,
             updaterId,
             ticketId,
-            deliveryIssueNotes ?? null,
-            partialDeliveryNotes ?? null
+            deliveryIssueNotes?.trim() || null,
+            partialDeliveryNotes?.trim() || null
         ]
     );
 
