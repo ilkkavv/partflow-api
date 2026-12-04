@@ -3,7 +3,7 @@
   "info": {
     "title": "PartFlow API",
     "description": "REST API for managing PartFlow spare-part tickets.",
-    "version": "0.0.1"
+    "version": "0.0.2"
   },
   "host": "pa-6b032b035486427eabecb97ac98c89fd.ecs.eu-central-1.on.aws",
   "basePath": "/api",
