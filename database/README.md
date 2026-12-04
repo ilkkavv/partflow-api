@@ -151,8 +151,9 @@ The following design decisions were made for the prototype:
 - Ticket status is stored at the ticket level.
 - Individual ticket items do not have separate processing statuses.
 - A database check constraint limits tickets to the supported status values.
-- `delivery_issue_notes` describes problems in a received delivery, such as an incorrect or damaged item. A non-empty value is required when the ticket status is `received-incomplete`.
-- `partial_delivery_notes` describes which parts of a ticket have been delivered when the delivery does not yet contain all requested items. A non-empty value is required when the ticket status is `received-partial`.
+- `delivery_issue_notes` describes problems in a received delivery, such as an incorrect or damaged item.
+- `partial_delivery_notes` describes which parts of a ticket have been delivered when the delivery does not yet contain all requested items.
+- The `ticket_incomplete_notes_check` constraint requires at least one of the two notes fields to contain text on a stored `received-incomplete` ticket.
 - Authorization and workflow rules are outside the responsibility of the database schema. The current prototype uses shared API key authentication. User- and role-specific authorization is not enforced by the database or backend; the requester and buyer Power Apps applications provide separate user experiences.
 
 Storing the submitted item details in `ticket_item` also creates a snapshot of the information shown to the requester when the ticket was created. This can be useful in a future integration if item names or descriptions later change in Business Central.
@@ -186,12 +187,12 @@ The `ticket` table stores purchase request tickets.
 | `updated_at`             | `TIMESTAMPTZ` |         Yes | Current timestamp | Time at which the ticket was last updated                                             |
 | `delivery_destination`   | `TEXT`        |         Yes | —                 | Destination to which the requested items should be delivered                          |
 | `needed_by`              | `DATE`        |         Yes | —                 | Date by which the requested items are needed                                          |
-| `delivery_issue_notes`   | `TEXT`        | Conditional | `NULL`            | Details about incorrect, damaged, or otherwise deficient items in a received delivery |
-| `partial_delivery_notes` | `TEXT`        | Conditional | `NULL`            | Details about a delivery containing only some of the items requested on the ticket    |
+| `delivery_issue_notes`   | `TEXT`        | No           | `NULL`            | Details about incorrect, damaged, or otherwise deficient items in a received delivery |
+| `partial_delivery_notes` | `TEXT`        | No           | `NULL`            | Details about a delivery containing only some of the items requested on the ticket    |
 
 The `status` column uses a check constraint that accepts only the supported ticket statuses.
 
-The `delivery_issue_notes` column must contain a non-empty value when `status` is `received-incomplete`. The `partial_delivery_notes` column must contain a non-empty value when `status` is `received-partial`. These requirements are enforced with database check constraints.
+Both notes columns are nullable. For a stored `received-incomplete` ticket, `ticket_incomplete_notes_check` requires at least one column to be non-empty after trimming spaces. An existing note satisfies this constraint.
 
 The database sets `updated_at` when a ticket is created. It does not update the value automatically after every modification. The backend is responsible for updating it when relevant ticket data changes.
 
@@ -260,8 +261,7 @@ The `ticket.status` column supports the following values:
 | `requested`           | The ticket has been submitted and is waiting to be processed.                                  |
 | `processed`           | The ticket is being handled by a buyer.                                                        |
 | `received-complete`   | All items requested on the ticket have been received.                                          |
-| `received-partial`    | Some, but not all, items requested on the ticket have been received.                           |
-| `received-incomplete` | The delivery has been received, but it contains an issue such as an incorrect or damaged item. |
+| `received-incomplete` | Some requested items are missing, or the delivery has another issue such as an incorrect or damaged item. |
 | `cancelled`           | The purchase request has been cancelled.                                                       |
 
 The default status for a new ticket is:
@@ -272,7 +272,9 @@ requested
 
 The database check constraint prevents unsupported status values from being stored.
 
-The `received-partial` status requires non-empty `partial_delivery_notes` describing the partial delivery. The `received-incomplete` status requires non-empty `delivery_issue_notes` describing the problem with the received delivery.
+Every API status update to `received-incomplete` requires new, non-blank text in at least one of `delivery_issue_notes` or `partial_delivery_notes`, even when the ticket already has notes.
+
+For any valid status update, the backend trims incoming notes and appends non-blank text to the corresponding field, with a blank line between entries. Omitted or blank notes preserve the stored value, including when the status changes.
 
 Rules determining which ticket statuses can be deleted belong to the application layer and are not enforced by the database schema. The database permits a direct SQL `DELETE` operation regardless of ticket status.
 
@@ -379,7 +381,7 @@ If PostgreSQL remains part of the production architecture, the following improve
 - Add indexes for frequently queried columns such as `requester_id`, `status`, `created_at`, and `ticket_id`.
 - Update `updated_at` automatically with a database trigger.
 - Consider making `lead_time_days` required so that the earliest estimated delivery date can be calculated for requested items.
-- Introduce a ticket update history or audit log that records the ticket status, `updater_id`, `updated_at`, `delivery_issue_notes`, and `partial_delivery_notes` for each update. This would preserve previous values and allow ticket changes to be reviewed later.
+- Introduce a ticket update history or audit log that records the ticket status, `updater_id`, `updated_at`, `delivery_issue_notes`, and `partial_delivery_notes` for each update. This would associate each note entry and status change with the update that recorded it, including its author and timestamp.
 - Add a status to each `ticket_item` so that ordering and delivery progress can be tracked separately for every requested item. This would allow partial, complete, incorrect, or damaged deliveries to be associated with the affected items instead of being described only in ticket-level notes. The overall ticket status could then be derived from or synchronized with its item statuses.
 - Replace hard deletion with archival or soft deletion.
 - Add database-level protection for terminal ticket deletion rules where appropriate.
