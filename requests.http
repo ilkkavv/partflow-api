@@ -85,7 +85,7 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "status": "received-partial",
+  "status": "received-incomplete",
   "updater_id": "{{updaterId}}"
 }
 
@@ -96,7 +96,7 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "status": "received-partial",
+  "status": "received-incomplete",
   "updater_id": "{{updaterId}}",
   "partial_delivery_notes": "The bearings were delivered, but the remaining requested items are still pending."
 }
