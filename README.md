@@ -146,14 +146,14 @@ API keys and other credentials must not be committed to version control or inclu
 
 ### Endpoints
 
-| Method   | Endpoint                   | Description                                                            |
-| -------- | -------------------------- | ---------------------------------------------------------------------- |
-| `GET`    | `/`                        | Check whether the API is running                                       |
-| `GET`    | `/api/ticket`              | Retrieve all tickets and their requested items                         |
-| `GET`    | `/api/ticket/:id`          | Retrieve all tickets associated with a requester UUID                  |
-| `POST`   | `/api/ticket`              | Create a ticket and its requested items                                |
-| `PATCH`  | `/api/ticket/:id/status`   | Update a ticket's status and updater, and append any supplied delivery notes |
-| `DELETE` | `/api/ticket/:id`          | Delete a ticket if its status is `received-complete` or `cancelled`    |
+| Method   | Endpoint                 | Description                                                                  |
+| -------- | ------------------------ | ---------------------------------------------------------------------------- |
+| `GET`    | `/`                      | Check whether the API is running                                             |
+| `GET`    | `/api/ticket`            | Retrieve all tickets and their requested items                               |
+| `GET`    | `/api/ticket/:id`        | Retrieve all tickets associated with a requester UUID                        |
+| `POST`   | `/api/ticket`            | Create a ticket and its requested items                                      |
+| `PATCH`  | `/api/ticket/:id/status` | Update a ticket's status and updater, and append any supplied delivery notes |
+| `DELETE` | `/api/ticket/:id`        | Delete a ticket if its status is `received-complete` or `cancelled`          |
 
 Example HTTP requests for development and manual testing are available in `requests.http`.
 
@@ -297,7 +297,7 @@ The application uses the following environment variables:
 | `PORT`        | No       | Port on which the HTTP server listens. Defaults to `3000`. |
 | `API_KEY`     | Yes      | API key required in the `x-api-key` request header.        |
 | `DB_HOST`     | Yes      | Hostname or endpoint of the PostgreSQL database.           |
-| `DB_PORT`     | No       | PostgreSQL port. Defaults to `5432`.                      |
+| `DB_PORT`     | No       | PostgreSQL port. Defaults to `5432`.                       |
 | `DB_USER`     | Yes      | PostgreSQL username.                                       |
 | `DB_PASSWORD` | Yes      | PostgreSQL password.                                       |
 | `DB_NAME`     | Yes      | Name of the PostgreSQL database.                           |
